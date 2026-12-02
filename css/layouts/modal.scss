@@ -251,6 +251,16 @@ html[data-nmc-viewport="minimal"] {
             }
         }
     }
+
+    .reference-picker-modal {
+        .modal-container {
+            button.modal-container__close {
+                .close-icon {
+                    background-image: unset !important;
+                }
+            }
+        }
+    }
 }
 
 .dialog__modal[name="Pick plain text files"] {
