@@ -138,6 +138,56 @@ html[data-nmc-viewport="minimal"] {
     }
 }
 
+// The dog in place of core's magnifier, shared by the NC 33 modal and the NC 34+ popover
+@mixin nmc-search-no-content {
+
+    .empty-content__icon {
+        height: 318px;
+        width: 411px;
+        max-width: 100%;
+        opacity: 1;
+
+        @media screen and (max-width: $breakpoint-mobile-small) {
+            height: 200px;
+            width: 258px;
+        }
+
+        .magnify-icon {
+            background-image: url('../img/decorative_images/cautious-dog.svg');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            height: 100%;
+            width: 100%;
+
+            svg {
+                display: none;
+            }
+        }
+
+    }
+
+    .empty-content__name {
+        font-weight: 400;
+        font-size: var(--default-font-size);
+    }
+}
+
+// NC 34+ renders no empty state before typing; NC 33 showed the dog with "Start typing to search"
+@mixin nmc-search-start-typing {
+    content: var(--nmc-search-start-typing-text, '');
+    display: block;
+    padding-block: calc(318px + 1rem) 2rem;
+    background: url('../img/decorative_images/cautious-dog.svg') no-repeat center top / auto 318px;
+    font-size: var(--default-font-size);
+    text-align: center;
+
+    @media screen and (max-width: $breakpoint-mobile-small) {
+        padding-block-start: calc(200px + 1rem);
+        background-size: auto 200px;
+    }
+}
+
 // Filter chips of the unified search, shared by the NC 33 modal and the NC 34+ popover
 @mixin nmc-search-filters {
     .unified-search-modal__filters {
@@ -382,37 +432,7 @@ html[data-nmc-viewport="minimal"] {
     }
     
     &__no-content {
-
-        .empty-content__icon {
-            height: 318px;
-            width: 411px;
-            max-width: 100%;
-            opacity: 1;
-
-            @media screen and (max-width: $breakpoint-mobile-small) {
-                height: 200px;
-                width: 258px;
-            }
-
-            .magnify-icon {
-                background-image: url('../img/decorative_images/cautious-dog.svg');
-                background-size: contain;
-                background-repeat: no-repeat;
-                background-position: center;
-                height: 100%;
-                width: 100%;
-
-                svg {
-                    display: none;
-                }
-            }
-
-        }
-
-        .empty-content__name {
-            font-weight: 400;
-            font-size: var(--default-font-size);
-        }
+        @include nmc-search-no-content;
     }
 }
 
@@ -452,4 +472,25 @@ html[data-nmc-viewport="minimal"] {
             }
         }
     }
+
+    .unified-search-modal__no-content {
+        @include nmc-search-no-content;
+    }
+
+    .unified-search-modal__container:has(.unified-search-modal__mobile-input input:placeholder-shown) {
+
+        // the empty results list fills the fullscreen panel and would push the dog to the bottom
+        .unified-search-modal__results {
+            flex-grow: 0;
+        }
+
+        &::after {
+            @include nmc-search-start-typing;
+        }
+    }
+}
+
+#body-user .unified-search-menu:has(> .unified-search-input .unified-search-input__input:placeholder-shown) .unified-search-modal__container::after,
+#body-settings .unified-search-menu:has(> .unified-search-input .unified-search-input__input:placeholder-shown) .unified-search-modal__container::after {
+    @include nmc-search-start-typing;
 }

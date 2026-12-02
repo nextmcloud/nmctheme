@@ -52,22 +52,58 @@ function updateNotificationsLabel() {
 
 function updateSearchLabel() {
 	const labelEl = document.querySelector('#header .header-center .unified-search-input__label')
+	const inputEl = document.querySelector<HTMLInputElement>('#header .header-center .unified-search-input__input')
 
-	if (labelEl) {
+	if (labelEl && inputEl) {
 		labelEl.textContent = t(app, 'Search')
+		inputEl.placeholder = inputEl.getAttribute('aria-label') ?? ''
 		return true
 	}
 	return false
 }
 
+// NC 34+ shows results only once typing starts; open them right away in the NC 33 search dialog
+function openSearchAsDialog(headerCenter: HTMLElement) {
+	const title = document.createElement('h2')
+	title.className = 'nmc-unified-search-title'
+	title.setAttribute('aria-hidden', 'true')
+	title.textContent = t(app, 'Search')
+	headerCenter.appendChild(title)
+
+	// read by the empty-query dog in search.scss
+	headerCenter.style.setProperty('--nmc-search-start-typing-text', JSON.stringify(t('core', 'Start typing to search')))
+
+	// core's filter button opens the results with the filter row, as the NC 33 dialog did
+	const openDialog = () => {
+		if (headerCenter.querySelector('.unified-search-modal-root') === null) {
+			headerCenter.querySelector<HTMLButtonElement>('.unified-search-input__filter')?.click()
+		}
+	}
+
+	headerCenter.addEventListener('click', (event) => {
+		if ((event.target as Element).closest('.unified-search-input__field') !== null) {
+			openDialog()
+		}
+	})
+
+	headerCenter.addEventListener('keydown', (event) => {
+		const target = event.target as HTMLInputElement
+		if ((event as KeyboardEvent).key === 'Enter' && target.matches('.unified-search-input__input') && target.value === '') {
+			openDialog()
+		}
+	})
+}
+
 // NC 34+ layout: the search moved into .header-center and the app list became a waffle popover
-function adaptHeaderSince34(headerCenter: Element) {
+function adaptHeaderSince34(headerCenter: HTMLElement) {
 	const headerStart = document.querySelector('#header .header-start')
 	if (headerStart !== null) {
 		const appMenu = document.createElement('div')
 		headerStart.appendChild(appMenu)
 		new (Vue.extend(NmcAppMenu))().$mount(appMenu)
 	}
+
+	openSearchAsDialog(headerCenter)
 
 	if (!updateSearchLabel()) {
 		const observer = new MutationObserver(() => {
@@ -80,7 +116,7 @@ function adaptHeaderSince34(headerCenter: Element) {
 }
 
 window.addEventListener('DOMContentLoaded', function() {
-	const headerCenter = document.querySelector('#header .header-center')
+	const headerCenter = document.querySelector<HTMLElement>('#header .header-center')
 	if (headerCenter !== null) {
 		adaptHeaderSince34(headerCenter)
 	}

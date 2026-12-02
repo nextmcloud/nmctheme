@@ -568,8 +568,15 @@ header {
 	}
 
 	.header-center {
+		// NC 33 search dialog geometry
+		--nmc-search-dialog-top: 90px;
+		--nmc-search-dialog-width: min(640px, 90vw);
+		--nmc-search-dialog-gutter: 29px;
+		--nmc-search-dialog-start: calc(50% - var(--nmc-search-dialog-width) / 2);
+		--nmc-search-dialog-end: calc(50% + var(--nmc-search-dialog-width) / 2);
 
-		.magnify-icon {
+		// the results panel renders inside .header-center too, and its empty state draws a dog
+		.unified-search-input .magnify-icon {
 			background-image: var(--icon-search-dark);
 			background-size: auto 24px;
 			background-position: center;
@@ -582,20 +589,23 @@ header {
 			}
 		}
 
-		.unified-search-input:not(.unified-search-input--mobile):not(:has(.unified-search-input__field--active)) {
+		.unified-search-input:not(.unified-search-input--mobile) {
 			width: auto;
 		}
 
-		// at rest: a plain header button with icon and label
-		.unified-search-input__field:not(.unified-search-input__field--active) {
+		// the field stays a plain header button; nmcheader.ts opens the search as a dialog,
+		// where the input, close button and spinner are pinned below
+		.unified-search-input__field {
+			// both would make the field the containing block of the pinned dialog parts
 			container-type: normal;
+			backdrop-filter: none;
 			width: auto;
 			height: var(--header-height);
 			padding-inline: 0 1.5rem;
 			border-radius: 0;
 			background-color: transparent;
 			box-shadow: none;
-			backdrop-filter: none;
+			transition: none;
 
 			.unified-search-input__resting {
 				position: static;
@@ -606,6 +616,7 @@ header {
 
 			.unified-search-input__label {
 				font-size: 12px;
+				opacity: 1;
 
 				@media screen and (max-width: $breakpoint-mobile) {
 					display: none;
@@ -616,10 +627,16 @@ header {
 				position: absolute;
 				inset: 0;
 				padding: 0;
+				color: transparent;
 				cursor: pointer;
+
+				&::placeholder {
+					color: transparent;
+				}
 			}
 
-			.unified-search-input__shortcut {
+			.unified-search-input__shortcut,
+			.unified-search-input__filter {
 				display: none;
 			}
 
@@ -639,11 +656,102 @@ header {
 					color: var(--color-primary);
 				}
 			}
+
+			&:has(.unified-search-input__input:focus-visible) {
+				outline: 2px solid var(--color-main-text);
+				outline-offset: -2px;
+			}
 		}
 
-		// active: a real input field
-		.unified-search-input__field--active {
-			border: 2px solid var(--color-border);
+		.unified-search-menu:not(:has(> .unified-search-modal-root)) {
+			.unified-search-input__clear,
+			.unified-search-input__loading {
+				display: none;
+			}
+		}
+
+		.nmc-unified-search-title {
+			display: none;
+		}
+
+		&:has(.unified-search-input:not(.unified-search-input--mobile)):has(.unified-search-modal-root) .nmc-unified-search-title {
+			position: fixed;
+			z-index: 51;
+			display: block;
+			inset-block-start: calc(var(--nmc-search-dialog-top) + 24px);
+			inset-inline-start: calc(var(--nmc-search-dialog-start) + var(--nmc-search-dialog-gutter));
+			margin: 0;
+			font-size: 24px;
+			font-weight: 600;
+			line-height: 24px;
+			color: var(--color-main-text);
+		}
+
+		.unified-search-menu:has(> .unified-search-input:not(.unified-search-input--mobile)):has(> .unified-search-modal-root) {
+
+			.unified-search-input__input {
+				position: fixed;
+				inset: auto;
+				inset-block-start: calc(var(--nmc-search-dialog-top) + 69px);
+				inset-inline-start: calc(var(--nmc-search-dialog-start) + var(--nmc-search-dialog-gutter));
+				width: calc(var(--nmc-search-dialog-width) - 2 * var(--nmc-search-dialog-gutter));
+				height: 56px;
+				padding-inline: 0.75rem 3rem;
+				border: 1px solid var(--color-border-dark) !important;
+				border-radius: var(--border-radius-large) !important;
+				background-color: var(--color-background-hover);
+				color: var(--color-main-text);
+				cursor: text;
+
+				&::placeholder {
+					color: var(--color-text-maxcontrast);
+				}
+
+				&:focus-visible {
+					outline: 2px solid var(--color-main-text);
+					outline-offset: 3px;
+				}
+			}
+
+			// core lifts the field above its backdrop; dim the button content like the rest of the
+			// header (a filter on the field itself would become the containing block of the dialog parts)
+			.unified-search-input__field {
+				outline: none;
+
+				.unified-search-input__resting,
+				&::before {
+					filter: brightness(0.5);
+				}
+			}
+
+			.unified-search-input__clear {
+				position: fixed;
+				inset-block-start: calc(var(--nmc-search-dialog-top) + 8px);
+				inset-inline-start: calc(var(--nmc-search-dialog-end) - 56px);
+				margin: 0;
+			}
+
+			.unified-search-input__loading {
+				position: fixed;
+				inset-block-start: calc(var(--nmc-search-dialog-top) + 87px);
+				inset-inline-start: calc(var(--nmc-search-dialog-end) - var(--nmc-search-dialog-gutter) - 40px);
+				margin: 0;
+			}
+
+			.unified-search-modal-root {
+				position: fixed;
+				inset-block-start: var(--nmc-search-dialog-top);
+				inset-inline: 0;
+				margin-block-start: 0;
+			}
+
+			.unified-search-modal__container {
+				width: var(--nmc-search-dialog-width);
+				max-width: none;
+				max-height: calc(100vh - 2 * var(--nmc-search-dialog-top));
+				padding-block-start: 130px;
+				border-radius: var(--border-radius-container-large);
+			}
 		}
 	}
 }
