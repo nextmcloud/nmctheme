@@ -4,52 +4,6 @@ import { loadState } from '@nextcloud/initial-state'
 import { getLanguage, translate as t } from '@nextcloud/l10n'
 import { sidebarAction } from './utils/sidebar.js'
 
-const setupConflictIcons = (): void => {
-	const picker = '[data-cy-conflict-picker]'
-	const icons = [
-		['[data-cy-conflict-picker-cancel], [data-cy-conflict-picker-skip]', require('../img/actions/close.svg')],
-		['[data-cy-conflict-picker-keep-both]', require('../img/actions/copy-paste.svg')],
-		['[data-cy-conflict-picker-submit]', require('../img/actions/arrow-right.svg')],
-	].map(([selector, source]) => {
-		const svg = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement
-		svg.setAttribute('width', '20')
-		svg.setAttribute('height', '20')
-		svg.setAttribute('focusable', 'false')
-		svg.querySelectorAll('title').forEach(title => title.remove())
-		svg.querySelectorAll('[fill]:not([fill="none"])').forEach(element => element.setAttribute('fill', 'currentColor'))
-		const icon = document.createElement('span')
-		icon.className = 'button-vue__icon'
-		icon.setAttribute('aria-hidden', 'true')
-		icon.appendChild(document.importNode(svg, true))
-		return { selector, icon }
-	})
-	const apply = (): void => {
-		icons.forEach(({ selector, icon }) => {
-			document.querySelectorAll(`${picker} .dialog__actions :is(${selector})`).forEach(button => {
-				const text = button.querySelector('.button-vue__wrapper > .button-vue__text')
-				if (!text) return
-				if (!button.querySelector('.button-vue__icon')) text.before(icon.cloneNode(true))
-				button.classList.remove('button-vue--text-only')
-				button.classList.add('button-vue--icon-and-text')
-			})
-		})
-	}
-	apply()
-	new MutationObserver(mutations => {
-		if (mutations.some(({ target, addedNodes }) =>
-			(target instanceof Element && target.closest(picker))
-			|| Array.from(addedNodes).some(node => node instanceof Element
-				&& (node.matches(picker) || node.querySelector(picker))),
-		)) apply()
-	}).observe(document.body, { childList: true, subtree: true })
-}
-
-if (document.readyState === 'loading') {
-	document.addEventListener('DOMContentLoaded', setupConflictIcons)
-} else {
-	setupConflictIcons()
-}
-
 const Navigation = getNavigation()
 
 const sharinginView = Navigation.views.find(view => view.id === 'sharingin')
@@ -832,4 +786,109 @@ if (document.readyState === 'loading') {
 	document.addEventListener('DOMContentLoaded', setupNarrowFilterChips)
 } else {
 	setupNarrowFilterChips()
+}
+
+/**
+ * Keeps the "new folder / new file" dialog above the on-screen keyboard.
+ *
+ * Mobile browsers only shrink the visual viewport for the keyboard, so the modal mask
+ * (`height: 100%`) keeps its full height and the centered dialog, including its action
+ * button, ends up behind the keyboard. While the dialog is open the visual viewport is
+ * tracked and the mask and container are fitted to the visible area; the dialog content
+ * scrolls on its own and the focused field is scrolled into view.
+ */
+const NEW_NODE_DIALOG = '[data-cy-files-new-node-dialog]'
+// Smallest height loss treated as a keyboard
+const KEYBOARD_MIN_HEIGHT = 120
+// Above this scale the viewport shrinks because of pinch zoom, not a keyboard
+const MAX_TRACKED_SCALE = 1.01
+
+function setupNewNodeDialogKeyboardFix(): void {
+	const viewport = window.visualViewport
+	if (!viewport) {
+		return
+	}
+
+	let mask: HTMLElement | null = null
+	let frame: number | null = null
+
+	const container = (): HTMLElement | null => mask?.querySelector('.modal-container') ?? null
+
+	const reset = (): void => {
+		mask?.style.removeProperty('top')
+		mask?.style.removeProperty('height')
+		container()?.style.removeProperty('max-height')
+	}
+
+	const revealFocusedField = (): void => {
+		const field = document.activeElement
+		if (mask && field instanceof HTMLElement && mask.contains(field) && field.matches('input, textarea, select')) {
+			field.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+		}
+	}
+
+	const update = (): void => {
+		frame = null
+		if (!mask) {
+			return
+		}
+
+		if (viewport.scale > MAX_TRACKED_SCALE || window.innerHeight - viewport.height < KEYBOARD_MIN_HEIGHT) {
+			reset()
+			return
+		}
+
+		mask.style.setProperty('top', `${Math.round(viewport.offsetTop)}px`)
+		mask.style.setProperty('height', `${Math.round(viewport.height)}px`)
+		container()?.style.setProperty('max-height', `${Math.round(viewport.height) - 8}px`)
+		revealFocusedField()
+	}
+
+	const schedule = (): void => {
+		if (frame === null) {
+			frame = window.requestAnimationFrame(update)
+		}
+	}
+
+	const attach = (element: HTMLElement): void => {
+		mask = element
+		viewport.addEventListener('resize', schedule)
+		viewport.addEventListener('scroll', schedule)
+		window.addEventListener('orientationchange', schedule)
+		element.addEventListener('focusin', schedule)
+		schedule()
+	}
+
+	const detach = (): void => {
+		viewport.removeEventListener('resize', schedule)
+		viewport.removeEventListener('scroll', schedule)
+		window.removeEventListener('orientationchange', schedule)
+		mask?.removeEventListener('focusin', schedule)
+		if (frame !== null) {
+			window.cancelAnimationFrame(frame)
+			frame = null
+		}
+		mask = null
+	}
+
+	// The modal is teleported straight to <body>, so direct children are enough
+	new MutationObserver(() => {
+		const dialog = document.body.querySelector<HTMLElement>(`:scope > ${NEW_NODE_DIALOG}`)
+		if (dialog === mask) {
+			return
+		}
+		if (mask) {
+			reset()
+			detach()
+		}
+		if (dialog) {
+			attach(dialog)
+		}
+	}).observe(document.body, { childList: true })
+}
+
+if (document.readyState === 'loading') {
+	document.addEventListener('DOMContentLoaded', setupNewNodeDialogKeyboardFix)
+} else {
+	setupNewNodeDialogKeyboardFix()
 }
