@@ -281,6 +281,9 @@ if (document.readyState === 'loading') {
 /**
  * Move the text editor link bubble tooltip to document.body to escape
  * the CSS stacking context and appear above the app navigation.
+ *
+ * Bubbles inside a modal (e.g. the viewer) must stay there: outside of the
+ * modal's focus trap the URL input cannot get the focus and is not editable.
  */
 function setupLinkBubbleFix(): void {
 	const observer = new MutationObserver((mutations: MutationRecord[]) => {
@@ -291,7 +294,11 @@ function setupLinkBubbleFix(): void {
 					? [node]
 					: Array.from(node.querySelectorAll('[data-tippy-root]'))
 				for (const root of candidates) {
-					if (root.parentNode !== document.body && root.querySelector('.link-view-bubble')) {
+					if (
+						root.parentNode !== document.body
+						&& !root.closest('.modal-mask, [role="dialog"]')
+						&& root.querySelector('.link-view-bubble')
+					) {
 						document.body.appendChild(root)
 					}
 				}
