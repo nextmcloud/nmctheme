@@ -14,12 +14,17 @@
  * Viewport tiers set by src/js/viewportmetrics.js, reclaiming the modal's fixed chrome as
  * the keyboard eats the visible area. Retuned through inherited custom properties so the
  * tiers never have to out-specify the base rules below.
+ *
+ * --nmc-modal-close-band is the row left free beside the close button, which is absolutely
+ * positioned 8px from the corner and 48px square: the first content row must clear its bottom
+ * edge (56px) from the container's top, i.e. 56px minus the padding.
  */
 html[data-nmc-viewport="tight"] {
     // Portrait, keyboard up: 300-560px visible.
     --nmc-modal-inset: var(--header-height);
     --nmc-modal-padding: 0.75rem;
     --nmc-modal-margin: 0px;
+    --nmc-modal-close-band: calc(56px - var(--nmc-modal-padding));
 }
 
 html[data-nmc-viewport="minimal"] {
@@ -28,6 +33,7 @@ html[data-nmc-viewport="minimal"] {
     --nmc-modal-inset: 0px;
     --nmc-modal-padding: 0.5rem;
     --nmc-modal-margin: 0px;
+    --nmc-modal-close-band: calc(56px - var(--nmc-modal-padding));
 }
 
 #body-user,
@@ -185,7 +191,7 @@ html[data-nmc-viewport="minimal"] {
                         .file-picker__files {
                             min-height: 8rem;
                         }
-                    }   
+                    }
                 }
 
                 &:has(.modal__content--exif) {
