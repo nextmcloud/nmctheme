@@ -94,16 +94,23 @@ html[data-nmc-viewport="minimal"] {
 
     #unified-search {
 
-        // Hidden visually only - never display: none, the heading is the dialog's
-        // accessible name via aria-labelledby.
+        // Compact, not hidden: the heading is the dialog's accessible name via aria-labelledby
+        // and, sitting in the band beside the absolutely positioned close button, it is what
+        // keeps the search field and the scroll bar from running underneath that button.
         .dialog__name {
-            position: absolute !important;
-            width: 1px !important;
-            height: 1px !important;
+            box-sizing: border-box;
+            // the dialog is a column flexbox: don't let a long result list squash the band
+            flex: none;
+            height: var(--nmc-modal-close-band, 44px) !important;
+            min-height: 0 !important;
+            line-height: var(--nmc-modal-close-band, 44px) !important;
             margin: 0 !important;
-            padding: 0 !important;
+            // keep the text clear of the close button, which is 56px wide counting its margin
+            padding-block: 0 !important;
+            padding-inline: 0.5rem 56px !important;
+            font-size: 1.125rem;
             overflow: hidden;
-            clip-path: inset(50%);
+            text-overflow: ellipsis;
             white-space: nowrap;
         }
 
@@ -138,6 +145,21 @@ html[data-nmc-viewport="minimal"] {
     }
 }
 
+// data-themes sits on the body itself, so the NC 34+ rules under #body-user can't take it as an ancestor
+:root {
+    --nmc-search-dog: url('../img/decorative_images/cautious-dog.svg');
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --nmc-search-dog: url('../img/decorative_images/cautious-dog-dark.svg');
+    }
+}
+
+[data-themes*=dark] {
+    --nmc-search-dog: url('../img/decorative_images/cautious-dog-dark.svg');
+}
+
 // The dog in place of core's magnifier, shared by the NC 33 modal and the NC 34+ popover
 @mixin nmc-search-no-content {
 
@@ -153,7 +175,7 @@ html[data-nmc-viewport="minimal"] {
         }
 
         .magnify-icon {
-            background-image: url('../img/decorative_images/cautious-dog.svg');
+            background-image: var(--nmc-search-dog);
             background-size: contain;
             background-repeat: no-repeat;
             background-position: center;
@@ -178,7 +200,7 @@ html[data-nmc-viewport="minimal"] {
     content: var(--nmc-search-start-typing-text, '');
     display: block;
     padding-block: calc(318px + 1rem) 2rem;
-    background: url('../img/decorative_images/cautious-dog.svg') no-repeat center top / auto 318px;
+    background: var(--nmc-search-dog) no-repeat center top / auto 318px;
     font-size: var(--default-font-size);
     text-align: center;
 
@@ -392,10 +414,14 @@ html[data-nmc-viewport="minimal"] {
                 &--no-preview {
                     width: 42px;
                     height: 42px;
-                    background-image: var(--icon-mime-folder-blue) !important;
                     background-size: contain;
                     background-repeat: no-repeat;
                     background-position: center;
+                }
+
+                // Files without preview keep their mimetype icon (inline style from core)
+                &.icon-folder {
+                    background-image: var(--icon-mime-folder-blue) !important;
                 }
 
                 .nmc-search-favorite {
