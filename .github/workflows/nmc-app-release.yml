@@ -24,11 +24,9 @@ on:
         description: Branch to build a package from HEAD
         options: 
           - main
-          - stable30
-          - stable30-versions
           - stable32
           - stable33
-          - stable34
+          - stable35
       increment:
         description: 'Release increment'
         required: true
