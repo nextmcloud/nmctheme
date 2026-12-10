@@ -899,3 +899,111 @@ if (document.readyState === 'loading') {
 } else {
 	setupNewNodeDialogKeyboardFix()
 }
+
+/**
+ * Keeps the text editor's menubar popovers (e.g. "Insert link" URL input) above the
+ * on-screen keyboard.
+ *
+ * Below 1024px the text editor moves its menubar to the bottom of the screen
+ * (`column-reverse`), so popovers opened from it can end up behind the keyboard, which only
+ * shrinks the visual viewport. While a field inside such a popover has focus, the popover
+ * is lifted by exactly the part of the field that the keyboard covers.
+ */
+const MENUBAR_POPPER = '.text-menubar .v-popper__popper'
+const MENUBAR_FIELD = 'input, textarea'
+// Gap kept between the focused field and the keyboard
+const KEYBOARD_FIELD_MARGIN = 12
+
+function setupMenubarKeyboardFix(): void {
+	const viewport = window.visualViewport
+	if (!viewport) {
+		return
+	}
+
+	let popper: HTMLElement | null = null
+	let field: HTMLElement | null = null
+	let frame: number | null = null
+
+	const reset = (): void => {
+		popper?.style.removeProperty('translate')
+	}
+
+	const update = (): void => {
+		frame = null
+		if (!popper || !field || !popper.isConnected || !field.isConnected) {
+			reset()
+			popper = null
+			field = null
+			return
+		}
+
+		// Measure from the untouched position, the popper may have been lifted before
+		reset()
+
+		if (viewport.scale > MAX_TRACKED_SCALE || window.innerHeight - viewport.height < KEYBOARD_MIN_HEIGHT) {
+			return
+		}
+
+		const visibleTop = viewport.offsetTop
+		const visibleBottom = visibleTop + viewport.height
+		const overlap = field.getBoundingClientRect().bottom + KEYBOARD_FIELD_MARGIN - visibleBottom
+		if (overlap <= 0) {
+			return
+		}
+
+		// Never push the popover above the visible area
+		const lift = Math.min(overlap, Math.max(0, popper.getBoundingClientRect().top - visibleTop))
+		popper.style.setProperty('translate', `0 ${-Math.round(lift)}px`)
+	}
+
+	// Two frames: the modal is first fitted to the visible area by viewportmetrics.js, only
+	// what is still covered afterwards needs lifting
+	const schedule = (): void => {
+		if (frame === null) {
+			frame = window.requestAnimationFrame(() => {
+				frame = window.requestAnimationFrame(update)
+			})
+		}
+	}
+
+	document.addEventListener('focusin', (event: FocusEvent) => {
+		const target = event.target
+		if (!(target instanceof HTMLElement) || !target.matches(MENUBAR_FIELD)) {
+			return
+		}
+		const parent = target.closest<HTMLElement>(MENUBAR_POPPER)
+		if (!parent) {
+			return
+		}
+		if (popper && popper !== parent) {
+			reset()
+		}
+		popper = parent
+		field = target
+		schedule()
+	})
+
+	document.addEventListener('focusout', (event: FocusEvent) => {
+		if (event.target === field) {
+			// Keep the lift while focus moves between fields of the popover
+			window.setTimeout(() => {
+				if (document.activeElement === field || (document.activeElement instanceof HTMLElement && document.activeElement.matches(MENUBAR_FIELD) && popper?.contains(document.activeElement))) {
+					return
+				}
+				reset()
+				popper = null
+				field = null
+			}, 100)
+		}
+	})
+
+	viewport.addEventListener('resize', schedule)
+	viewport.addEventListener('scroll', schedule)
+	window.addEventListener('orientationchange', schedule)
+}
+
+if (document.readyState === 'loading') {
+	document.addEventListener('DOMContentLoaded', setupMenubarKeyboardFix)
+} else {
+	setupMenubarKeyboardFix()
+}
