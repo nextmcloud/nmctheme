@@ -140,6 +140,10 @@
 							background-image: var(--icon-callout-dark);
 						}
 
+						.information-outline-icon {
+							background-image: var(--icon-callout-dark);
+						}
+
 						.checkbox-marked-circle-icon {
 							background-image: var(--icon-success-dark);
 						}
@@ -403,6 +407,12 @@
 			// NcIconSvgWrapper icons, e.g. the Office templates in the attachment menu
 			.icon-vue svg {
 				display: unset;
+			}
+			
+			li[data-text-action-entry="insert-link-input"] {
+				.icon-vue svg {
+					display: none;
+				}
 			}
 
 			.format-header1-icon {
