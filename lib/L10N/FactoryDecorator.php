@@ -13,6 +13,8 @@ namespace OCA\NMCTheme\L10N;
 
 use OC\L10N\Factory;
 use OC\L10N\LazyL10N;
+use OCP\App\AppPathNotFoundException;
+use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IUser;
 use OCP\L10N\IFactory;
@@ -62,6 +64,8 @@ class LanguageIteratorDecorator implements ILanguageIterator {
 class FactoryDecorator implements IFactory {
 	private Factory $decoratedFactory;
 	private IConfig $config;
+	private IAppManager $appManager;
+	private string $serverRoot;
 
 	/**
 	 * cached instances
@@ -91,9 +95,13 @@ class FactoryDecorator implements IFactory {
 	public function __construct(
 		IConfig $config,
 		Factory $decoratedFactory,
+		IAppManager $appManager,
+		string $serverRoot,
 	) {
 		$this->config = $config;
 		$this->decoratedFactory = $decoratedFactory;
+		$this->appManager = $appManager;
+		$this->serverRoot = rtrim($serverRoot, '/');
 
 		// configuration for supported locales of nmctheme
 		$supportedLocales = $this->config->getSystemValue('nmc_supported_locales', false);
@@ -142,6 +150,95 @@ class FactoryDecorator implements IFactory {
 	}
 
 	/**
+	 * Resolve the translation directory of a Nextcloud app.
+	 *
+	 * Use the public IAppManager API instead of relying on
+	 * internal methods of the decorated Nextcloud factory.
+	 *
+	 * This also supports apps installed outside the default
+	 * apps directory, such as MagentaCLOUD customapps.
+	 */
+	private function findL10nDir(string $app): string {
+		if (in_array($app, ['core', 'lib'], true)) {
+			$l10nDir = $this->serverRoot . '/' . $app . '/l10n';
+
+			if (is_dir($l10nDir)) {
+				return $l10nDir;
+			}
+		} elseif ($app !== '') {
+			try {
+				return rtrim($this->appManager->getAppPath($app), '/') . '/l10n';
+			} catch (AppPathNotFoundException) {
+				// App not found, fall back to core translations.
+			}
+		}
+
+		return $this->serverRoot . '/core/l10n';
+	}
+
+	/**
+	 * Get the translation files for an app and language.
+	 *
+	 * NMC compatibility:
+	 * OC\L10N\Factory::getL10nFilesForApp() is a private
+	 * method and must not be accessed by this decorator.
+	 *
+	 * Resolve translation files locally to avoid requiring
+	 * a visibility modification in the Nextcloud core.
+	 *
+	 * The original app translations are loaded first,
+	 * followed by optional Nextcloud theme translations.
+	 *
+	 * @return string[]
+	 */
+	private function getL10nFilesForApp(string $app, string $lang): array {
+		// Reject invalid language identifiers and path traversal.
+		if (!preg_match('/\A[a-zA-Z0-9_@-]+\z/', $lang)) {
+			return [];
+		}
+
+		// Reject invalid app identifiers.
+		if ($app !== $this->appManager->cleanAppId($app)) {
+			return [];
+		}
+
+		$languageFiles = [];
+
+		$l10nDir = $this->findL10nDir($app);
+		$translationFile = $l10nDir . '/' . $lang . '.json';
+
+		// Load the original translation file.
+		if (is_file($translationFile)) {
+			$languageFiles[] = $translationFile;
+		}
+
+		// Preserve support for traditional Nextcloud theme overrides.
+		$theme = $this->config->getSystemValueString('theme', '');
+
+		if (
+			$theme !== ''
+			&& preg_match('/\A[a-zA-Z0-9_-]+\z/', $theme)
+			&& str_starts_with($translationFile, $this->serverRoot . '/')
+		) {
+			$relativePath = substr(
+				$translationFile,
+				strlen($this->serverRoot)
+			);
+
+			$themeFile = $this->serverRoot
+				. '/themes/'
+				. $theme
+				. $relativePath;
+
+			if (is_file($themeFile)) {
+				$languageFiles[] = $themeFile;
+			}
+		}
+
+		return $languageFiles;
+	}
+
+	/**
 	 * @param string $app
 	 * @param string $lang
 	 * @return array<string,string>
@@ -153,7 +250,11 @@ class FactoryDecorator implements IFactory {
 		}
 
 		$translations = [];
-		$l10nFilenames = $this->decoratedFactory->getL10nFilesForApp($app, $lang);
+
+		// Resolve translation files locally instead of accessing
+		// the private method of the decorated factory.
+		$l10nFilenames = $this->getL10nFilesForApp($app, $lang);
+
 		foreach ($l10nFilenames as $filename) {
 			$json = json_decode(file_get_contents($filename), true);
 			if (!\is_array($json)) {
@@ -182,7 +283,9 @@ class FactoryDecorator implements IFactory {
 	public function getOverrides($lang): array {
 		$overrides = [];
 
-		$l10nFilenames = $this->decoratedFactory->getL10nFilesForApp('nmctheme', $lang);
+		// Resolve NMCTheme translation files locally.
+		$l10nFilenames = $this->getL10nFilesForApp('nmctheme', $lang);
+
 		if (!empty($l10nFilenames)) {
 			$filename = $l10nFilenames[0];
 			$json = json_decode(file_get_contents($filename), true);
@@ -210,7 +313,8 @@ class FactoryDecorator implements IFactory {
 	 */
 	public function get($app, $lang = null, $locale = null) {
 		return new LazyL10N(function () use ($app, $lang, $locale) {
-			$app = \OC_App::cleanAppId($app);
+			$app = $this->appManager->cleanAppId($app);
+
 			if ($lang !== null) {
 				$lang = str_replace(["\0", '/', '\\', '..'], '', $lang);
 			}
