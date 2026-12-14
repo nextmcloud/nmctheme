@@ -116,7 +116,6 @@ class Application extends App implements IBootstrap {
 		});
 	}
 
-
 	/**
 	 * Decorate the IURLGenerator to intercept request for theming favicons.
 	 */
@@ -130,7 +129,6 @@ class Application extends App implements IBootstrap {
 			);
 		});
 	}
-
 
 	/**
 	 * Decorate the IMimeIconProvider.
@@ -146,7 +144,6 @@ class Application extends App implements IBootstrap {
 		});
 	}
 
-
 	/**
 	 * Decorate the INavigationManager.
 	 */
@@ -159,19 +156,25 @@ class Application extends App implements IBootstrap {
 		});
 	}
 
-
 	/**
 	 * Decorate the L10N IFactory of server with the L10N theming factory
 	 * so that any request for translation is either overridden by a value
-	 * from this app or delegated to the original factory
+	 * from this app or delegated to the original factory.
+	 *
+	 * Provide the app manager and server root to allow the decorator
+	 * to resolve translation files independently of private methods
+	 * in the Nextcloud L10N factory.
 	 */
 	protected function registerIFactoryDecorator(IRegistrationContext $context) {
 		$this->getContainer()->getServer()->registerService(IFactory::class, function (ContainerInterface $c) {
 			return new FactoryDecorator(
 				$c->get(IConfig::class),
-				$this->getContainer()->getServer()->query(Factory::class)
+				$this->getContainer()->getServer()->query(Factory::class),
+				$c->get(IAppManager::class),
+				\OC::$SERVERROOT,
 			);
 		});
+
 		$context->registerServiceAlias(Factory::class, IFactory::class);
 		$context->registerServiceAlias(FactoryDecorator::class, IFactory::class);
 	}
@@ -207,7 +210,6 @@ class Application extends App implements IBootstrap {
 			});
 	}
 
-	 
 	/**
 	 * Register all kind of decorators so that the theme is in control
 	 * of:
@@ -242,7 +244,7 @@ class Application extends App implements IBootstrap {
 
 		// intercept language reference generation to deviate to appender service
 		$this->registerJSResourceLocatorExtension($context);
-		
+
 		// intercept requests for favicons to enforce own behavior
 		$this->registerURLGeneratorDecorator($context);
 
