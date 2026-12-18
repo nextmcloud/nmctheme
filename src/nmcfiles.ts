@@ -148,7 +148,10 @@ function relocateRefreshIcon(): void {
 		const progress = picker?.querySelector(':scope > .upload-picker__progress')
 
 		if (!icon || !buttonWrapper || !progress) return
-		if (buttonWrapper.nextElementSibling === icon && icon.nextElementSibling === progress) return
+
+		// Avoid triggering another DOM mutation if the icon
+		// is already in its intended position.
+		if (progress.previousElementSibling === icon) return
 
 		progress.before(icon)
 	})
