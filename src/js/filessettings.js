@@ -1,8 +1,5 @@
-import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import StorageQuota from '../components/StorageQuota.vue'
-
-const pinia = createPinia()
 
 let isMounted = false
 
@@ -31,7 +28,6 @@ function setupStorageQuota() {
 	anchor.id = 'storage-quota-app'
 	entrySettings.appendChild(anchor)
 	createApp(StorageQuota)
-		.use(pinia)
 		.mount(anchor)
 
 	isMounted = true
