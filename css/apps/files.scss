@@ -236,9 +236,6 @@ $files-empty-illustrations: (
 // add small gap between app content and app navigation
 .app-files #app-content {
 
-	&>.viewcontainer {
-		padding-inline-start: 8px;
-	}
 
 	#app-navigation-toggle {
 		height: 54px;
@@ -247,18 +244,6 @@ $files-empty-illustrations: (
 		width: 54px;
 	}
 
-	#view-toggle {
-		height: 54px;
-		opacity: 1;
-		position: absolute;
-		inset-inline-end: 0;
-		top: 0;
-		width: 54px;
-
-		&:hover {
-			filter: var(--nmc-color-icon)
-		}
-	}
 }
 
 table.files-filestable {
@@ -279,54 +264,6 @@ table.files-filestable {
 				width: 100vw;
 			}
 		}
-	}
-}
-
-#app-content-favorites,
-#app-content-sharingout,
-#app-content-sharingin {
-	margin-top: 54px;
-}
-
-#app-content-trashbin {
-
-	.item-files_zip {
-		display: none;
-	}
-}
-
-#app-content-sharingout {
-
-	// Hide Set Reminder item from 3-dot menu popup 
-	.fileActionsMenu .action-setreminder-container {
-		display: none;
-	}
-}
-
-// Hide Set Reminder item from right-click menu popup
-#rightClickMenus .menu-option.option-setreminder {
-	display: none;
-}
-
-// Hide right click menu if it contains only one element (case for "Select" menu appearing when clicking on gaps in grid view)
-#rightClickMenus:has(+ #rightClickDetector[style="display: block;"]) {
-	#rightClickMenu:not(:has(> ul > li:nth-child(2))) {
-		display: none;
-	}
-}
-
-#app-content-files {
-	.filelist-header {
-		#editor-container {
-			.text-menubar__entries {
-				margin-top: 8px;
-			}
-		}
-	}
-
-	// Hide Set Reminder item from 3-dot menu popup 
-	.files-filestable .fileActionsMenu .action-setreminder-container {
-		display: none;
 	}
 }
 
