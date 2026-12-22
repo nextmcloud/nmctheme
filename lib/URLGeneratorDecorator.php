@@ -30,11 +30,11 @@ class URLGeneratorDecorator implements IURLGenerator {
 	protected IURLGenerator $decorated;
 
 	public function __construct(IURLGenerator $decorated) {
-		$this-> decorated = $decorated;
+		$this->decorated = $decorated;
 	}
 
 	/**
-	 * No decoration, only delegate.
+	 * Redirect the theming touch icon route to MagentaCLOUD.
 	 */
 	public function linkToRoute(string $routeName, array $arguments = []): string {
 		if ($routeName === 'theming.Icon.getTouchIcon') {

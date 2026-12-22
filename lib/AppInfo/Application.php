@@ -194,7 +194,8 @@ class Application extends App implements IBootstrap {
 						$c->get(ContainerInterface::class),
 						$c->get(IURLGenerator::class),
 						$c->get(LoggerInterface::class),
-						$c->get(IAppConfig::class)
+						$c->get(IAppConfig::class),
+						$c->get(IAppManager::class),
 					),
 					[
 						'contacts', // from apps/dav
@@ -238,7 +239,7 @@ class Application extends App implements IBootstrap {
 				$c->get(HighContrastTheme::class),
 				$c->get(DarkHighContrastTheme::class),
 				$c->get(DyslexiaFont::class),
-				class_exists(ReducedMotion::class) ? $c->get(ReducedMotion::class) : null
+				$c->get(ReducedMotion::class)
 			);
 		});
 

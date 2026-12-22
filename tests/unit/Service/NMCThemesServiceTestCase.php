@@ -20,6 +20,7 @@ use OCA\Theming\Themes\DefaultTheme;
 use OCA\Theming\Themes\DyslexiaFont;
 use OCA\Theming\Themes\HighContrastTheme;
 use OCA\Theming\Themes\LightTheme;
+use OCA\Theming\Themes\ReducedMotion;
 
 use OCA\Theming\ThemingDefaults;
 use OCP\App\IAppManager;
@@ -27,6 +28,7 @@ use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * Base test fixture for ThemesService unittests.
@@ -102,6 +104,7 @@ class NMCThemesServiceTestCase extends TestCase {
 		$this->themesService = new NMCThemesService(
 			$this->userSession,
 			$this->config,
+			new NullLogger(),
 			$this->defaultTheme,
 			$this->selectableThemes,
 			$this->staticThemes,
@@ -110,7 +113,8 @@ class NMCThemesServiceTestCase extends TestCase {
 			$app->getContainer()->get(DarkTheme::class),
 			$app->getContainer()->get(HighContrastTheme::class),
 			$app->getContainer()->get(DarkHighContrastTheme::class),
-			$app->getContainer()->get(DyslexiaFont::class)
+			$app->getContainer()->get(DyslexiaFont::class),
+			$app->getContainer()->get(ReducedMotion::class),
 		);
 	}
 }

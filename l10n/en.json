@@ -217,6 +217,8 @@
   },
   "nmctheme": {
     "translations": {
+      "Add": "Add",
+      "Notifications": "Notifications",
       "PhotosMedia": "Photos & Videos",
       "Search": "Search",
       "Customer center": "Customer center",

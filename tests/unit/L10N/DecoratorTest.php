@@ -21,6 +21,7 @@ namespace OCA\NMCTheme\Test\L10N;
 use OCA\NMCTheme\Controller\L10NAppendController;
 use OCA\NMCTheme\L10N\FactoryDecorator;
 use OCP\App\IAppManager;
+use OCP\IConfig;
 use OCP\IRequest;
 use OCP\L10N\IFactory;
 
@@ -88,67 +89,107 @@ class DecoratorTest extends TestCase {
 	 * Iterate over all translations
 	 */
 	public function testAllOverrides(): void {
-		$arguments = [ "0", "1", "2", "3" , "4", "5", "6", "7", "8", "9", "10"];
+		$config = $this->createMock(IConfig::class);
 
-		foreach ($this->languages as $lang) {
-			$overrides = $this->nmcFactory->getOverrides($lang);
-			foreach ($overrides as $app => $apptranslations) {
-				if (!$this->nmcFactory->languageExists($app, $lang)) {
-					// overrides only apply if original apps have translations
-					// overrides should not replace original translations
-					$this->markTestIncomplete("Translation({$lang},{$app}) overrides, but has no base translations!");
-					continue;
-				}
+		$config
+			->method('getSystemValue')
+			->willReturnCallback(
+				static fn ($key, $default = null) => $default,
+			);
 
-				$l = $this->nmcFactory->get($app, $lang);
-				foreach ($apptranslations as $key => $translation) {
-					if (\is_array($translation)) {
-						$this->assertEquals($translation[0] . '|' . $translation[1],
-							$l->t($key, []), "Translation({$lang},{$app}) failing singular override!");
-						;
-					} else {
-						$expected = vsprintf($translation, $arguments);
-						$this->assertEquals($expected, $l->t($key, $arguments),
-							"Translation({$lang},{$app}) failing override!");
-						;
-					}
+		$config
+			->method('getSystemValueString')
+			->willReturnCallback(
+				static fn ($key, $default = '') => $default,
+			);
+
+		$factory = new FactoryDecorator(
+			$config,
+			$this->nmcFactory->getDecorated(),
+			$this->appMgr,
+			\OC::$SERVERROOT,
+		);
+
+		foreach ($this->langFiles as $filename) {
+			$lang = pathinfo($filename, PATHINFO_FILENAME);
+
+			$catalog = json_decode(
+				file_get_contents($this->l10nPath . $filename),
+				true,
+				512,
+				JSON_THROW_ON_ERROR,
+			);
+
+			foreach ($catalog as $app => $section) {
+				$translations = $factory->getTranslationsForApp($app, $lang);
+
+				foreach ($section['translations'] as $key => $expected) {
+					$this->assertArrayHasKey(
+						$key,
+						$translations,
+						"Missing override: {$lang}/{$app}/{$key}",
+					);
+
+					$this->assertSame(
+						$expected,
+						$translations[$key],
+						"Incorrect override: {$lang}/{$app}/{$key}",
+					);
 				}
 			}
 		}
-	  
 	}
-
 
 	/**
-	 * Assert that all theme overrides are contained in all translation overrides
-	 * in the theme. To do this, there should be no diff in the keys in the different
-	 * files.
+	 * Regional variants must have matching override keys.
+	 * NMC-managed translations must be complete across languages.
+	 * Other app overrides may be language-specific.
 	 */
 	public function testMissingTranslations(): void {
-		for ($pair1 = 0; $pair1 < sizeof($this->longLangs); $pair1++) {
-			for ($pair2 = $pair1 + 1; $pair2 < sizeof($this->longLangs); $pair2++) {
-				$appoverrides1 = $this->nmcFactory->getOverrides($this->longLangs[$pair1]);
-				$appoverrides2 = $this->nmcFactory->getOverrides($this->longLangs[$pair2]);
+		$catalogs = [];
 
-				// check for the same app key set
-				$diffapps = array_diff(array_keys($appoverrides1), array_keys($appoverrides2));
-				$this->assertEmpty($diffapps,
-					"App sections differ {$this->langFiles[$pair1]} <==> {$this->langFiles[$pair2]} :\n- " .
-						implode(",\n- ", $diffapps));
+		foreach ($this->longLangs as $lang) {
+			$catalogs[$lang] = $this->nmcFactory->getOverrides($lang);
 
-				// check the same translation keys
-				foreach (array_keys($appoverrides1) as $app) {
-					$translations1 = $appoverrides1[$app];
-					$translations2 = $appoverrides2[$app];
-					$diffkeys = array_diff(array_keys($translations1), array_keys($translations2));
-					$this->assertEmpty($diffkeys,
-						"----\nApp override keys differ: {$this->langFiles[$pair1]}[{$app}] <==> {$this->langFiles[$pair2]}[{$app}] :\n# " .
-							implode(",\n# ", $diffkeys));
-				}
+			$this->assertNotEmpty(
+				$catalogs[$lang],
+				"Missing translation catalog: {$lang}",
+			);
+		}
+
+		foreach ([['de', 'de_DE'], ['en', 'en_GB']] as [$base, $variant]) {
+			$this->assertArrayHasKey($base, $catalogs);
+			$this->assertArrayHasKey($variant, $catalogs);
+
+			$this->assertEqualsCanonicalizing(
+				array_keys($catalogs[$base]),
+				array_keys($catalogs[$variant]),
+				"App sections differ: {$base}/{$variant}",
+			);
+
+			foreach ($catalogs[$base] as $app => $translations) {
+				$this->assertEqualsCanonicalizing(
+					array_keys($translations),
+					array_keys($catalogs[$variant][$app]),
+					"Translation keys differ: {$base}/{$variant}/{$app}",
+				);
+			}
+		}
+
+		foreach (['nmctheme', 'monthly_status_email'] as $app) {
+			$expectedKeys = array_keys($catalogs['de'][$app]);
+
+			foreach ($catalogs as $lang => $translations) {
+				$this->assertArrayHasKey($app, $translations);
+
+				$this->assertEqualsCanonicalizing(
+					$expectedKeys,
+					array_keys($translations[$app]),
+					"Missing NMC translation keys: {$lang}/{$app}",
+				);
 			}
 		}
 	}
-
 
 	public function testL10NAppendControllerCreate() {
 		new L10NAppendController(

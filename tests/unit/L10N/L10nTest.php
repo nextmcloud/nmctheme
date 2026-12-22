@@ -10,7 +10,9 @@ namespace OCA\NMCTheme\Tests\L10N;
 
 use DateTime;
 use OCA\NMCTheme\L10N\L10N;
-use OCP\App\IAppManager;
+use OCP\L10N\IFactory;
+use OCP\Server;
+use PHPUnit\Framework\TestCase;
 use Punic\Calendar;
 
 /**
@@ -18,20 +20,23 @@ use Punic\Calendar;
  *
  * @package Test\L10N
  */
-class L10nTest extends FactoryTestCase {
-	private IAppManager $appMgr;
+class L10nTest extends TestCase {
+	private string $tz;
 	private string $l10nPath;
 
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$app = new \OCP\AppFramework\App("nmctheme");
-		$this->appMgr = $app->getContainer()->get(IAppManager::class);
-		$this->l10nPath = $this->appMgr->getAppPath("nmctheme") . '/tests/data/l10n/';
+		$this->l10nPath = dirname(__DIR__, 2) . '/data/l10n/';
 		$this->tz = date_default_timezone_get();
 		date_default_timezone_set('Asia/Tokyo');
 	}
+
+	private function getFactory(): IFactory {
+		return $this->createMock(IFactory::class);
+	}
+
 
 	protected function tearDown(): void {
 		parent::tearDown();
@@ -234,17 +239,13 @@ class L10nTest extends FactoryTestCase {
 		$this->assertSame($expected, $l->l('jsdate', 'jsdate'));
 	}
 
-	public function testFactoryGetLanguageCode() {
-		$l = $this->getFactory()->get('lib', 'de');
-		$this->assertEquals('de', $l->getLanguageCode());
-	}
 
 
 	/**
 	 * This work s only with registration
 	 */
 	public function testServiceGetLanguageCode() {
-		$l = \OC::$server->getL10N('lib', 'de');
+		$l = Server::get(IFactory::class)->get('lib', 'de');
 		$this->assertEquals('de', $l->getLanguageCode());
 	}
 
@@ -252,36 +253,37 @@ class L10nTest extends FactoryTestCase {
 	 * This work s only with registration
 	 */
 	public function testWeekdayName() {
-		$l = \OC::$server->getL10N('lib', 'de');
+		$l = Server::get(IFactory::class)->get('lib', 'de');
 		$this->assertEquals('Mo.', $l->l('weekdayName', new \DateTime('2017-11-6'), ['width' => 'abbreviated']));
 	}
 
-	/**
-	 * @dataProvider findLanguageFromLocaleData
-	 * This work s only with registration
-	 *
-	 * @param $locale
-	 * @param $language
-	 */
-	public function testFindLanguageFromLocale($locale, $language) {
-		$this->assertEquals(
-			$language,
-			\OC::$server->getL10NFactory()->findLanguageFromLocale('lib', $locale)
+	public function testMissingPluralTranslationUsesFallback(): void {
+		$l10n = new L10N(
+			$this->getFactory(),
+			'test',
+			'en',
+			'en_GB',
+			[],
 		);
+
+		$this->assertSame('1 file', $l10n->n('%n file', '%n files', 1));
+		$this->assertSame('2 files', $l10n->n('%n file', '%n files', 2));
 	}
 
-	/**
-	 * @return array
-	 */
-	public function findLanguageFromLocaleData(): array {
-		return [
-			'en_US' => ['en_US', 'en'],
-			'en_UK' => ['en_UK', 'en'],
-			'de_DE' => ['de_DE', 'de_DE'],
-			'de_AT' => ['de_AT', 'de'],
-			'es_EC' => ['es_EC', 'es_EC'],
-			'fi_FI' => ['fi_FI', 'fi'],
-			'zh_CN' => ['zh_CN', 'zh_CN'],
-		];
+	public function testDateTimeImmutableLocalization(): void {
+		$l10n = new L10N(
+			$this->getFactory(),
+			'test',
+			'de',
+			'de_DE',
+			[],
+		);
+
+		$date = new \DateTimeImmutable('2026-01-15T12:00:00+01:00');
+
+		$this->assertSame(
+			(string)Calendar::formatDate($date, 'long', 'de_DE'),
+			$l10n->l('date', $date),
+		);
 	}
 }

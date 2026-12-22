@@ -1,0 +1,15 @@
+{
+    "example": {
+        "translations": {
+            "Shared": "NMC translation",
+            "Theme only": "NMC only"
+        },
+        "pluralForm": "nplurals=2; plural=(n != 1);"
+    },
+    "monthly_status_email": {
+        "translations": {
+            "Monthly Status Email": "Monatlicher Statusbericht"
+        },
+        "pluralForm": "nplurals=2; plural=(n != 1);"
+    }
+}

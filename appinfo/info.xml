@@ -6,7 +6,7 @@
 	<summary>Telekom branding theme for MagentaCLOUD</summary>
 	<description>Flexible theme customisation for Magentacloud 
     implementing Telekom OneExperience Design System (ODS)
-    supporting refactored style system since Nextcloud V25
+    for Nextcloud 35
     </description>
 	<version>35.0.0</version>
 	<licence>agpl</licence>
@@ -20,7 +20,7 @@
 	<category>customization</category>
 	<bugs>https://github.com/nextcloud/server/issues</bugs>
 	<dependencies>
-		<nextcloud min-version="32" max-version="35"/>
+		<nextcloud min-version="35" max-version="35"/>
 	</dependencies>
     <commands>
 		<command>OCA\NMCTheme\Command\CacheBuster</command>
