@@ -87,7 +87,7 @@ html[data-nmc-viewport="minimal"] {
 
                 .modal-container__close {
                     top: 0.5rem;
-                    right: 0.5rem;
+                    inset-inline-end: 0.5rem;
                     touch-action: manipulation;
                 }
 
@@ -304,7 +304,7 @@ html[data-nmc-viewport="minimal"] {
     .actions.creatable {
         background: unset;
         border: unset;
-        left: 0;
+        inset-inline-start: 0;
         top: 0;
 
         .icon.icon-add.button.button-add {
@@ -354,7 +354,7 @@ html[data-nmc-viewport="minimal"] {
 
     #picker-showgridview {
         opacity: 1;
-        right: -1rem;
+        inset-inline-end: -1rem;
 
         &:hover,
         &:active,

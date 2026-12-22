@@ -336,7 +336,7 @@ html[data-nmc-viewport="minimal"] {
                 &:focus-within label.input-field__label,
                 &:has(.input-field__input:not(:placeholder-shown)) label.input-field__label {
                     top: 30%;
-                    left: 0;
+                    inset-inline-start: 0;
                     transform: translateY(-50%);
                     background-color: transparent;
                     font-size: var(--font-size-small);
@@ -425,7 +425,7 @@ html[data-nmc-viewport="minimal"] {
                 .nmc-search-favorite {
                     position: absolute;
                     top: 0;
-                    right: -6px;
+                    inset-inline-end: -6px;
                     width: 18px;
                     height: 18px;
                     background-image: var(--icon-starred-yellow);

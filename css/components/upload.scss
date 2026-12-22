@@ -38,7 +38,7 @@
 		height: auto;
 		width: 36px;
 		position: absolute;
-		right: 0;
+		inset-inline-end: 0;
 		background-image: var(--icon-close-x-dark);
 		&:hover {
 			filter: var(--nmc-color-icon)

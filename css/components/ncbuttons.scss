@@ -26,8 +26,8 @@
     line-height: 1.125rem;
     min-height: var(--default-clickable-area);
     min-width: var(--default-clickable-area);
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
+    padding-inline-start: 1.25rem;
+    padding-inline-end: 1.25rem;
 
     &:after {
         border: 1px solid transparent;
@@ -35,7 +35,7 @@
         content: '';
         display: block;
         height: 100%;
-        left: 0;
+        inset-inline-start: 0;
         pointer-events: none;
         position: absolute;
         top: 0;
@@ -44,14 +44,14 @@
 
     // Icon-only button
     &--icon-only {
-        padding-left: 0.75rem;
-        padding-right: 0.75rem;
+        padding-inline-start: 0.75rem;
+        padding-inline-end: 0.75rem;
     }
 
     // Icon and text button
     &--icon-and-text {
-        margin-right: 0.5rem;
-        margin-left: calc(0.25rem * -1);
+        margin-inline-end: 0.5rem;
+        margin-inline-start: calc(0.25rem * -1);
         margin-top: 0.5rem;
         margin-bottom: 0.25rem;
     }
@@ -102,8 +102,8 @@
 
         // Icon-only button
         &--icon-only {
-            padding-left: calc(0.25rem - 1px);
-            padding-right: calc(0.25rem - 1px);
+            padding-inline-start: calc(0.25rem - 1px);
+            padding-inline-end: calc(0.25rem - 1px);
         }
     }
 

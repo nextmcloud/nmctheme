@@ -77,7 +77,7 @@
 		button.app-sidebar__close {
 			background-color: var(--color-main-background);
 			opacity: 1;
-			right: 1rem;
+			inset-inline-end: 1rem;
 			top: 1rem;
 			transition: none;
 

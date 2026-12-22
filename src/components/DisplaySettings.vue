@@ -111,12 +111,12 @@ export default {
 		// arrow
 		&::before {
 			content: '';
-			border-left: 6px solid transparent;
-			border-right: 6px solid transparent;
+			border-inline-start: 6px solid transparent;
+			border-inline-end: 6px solid transparent;
 			border-bottom: 6px solid var(--color-primary);
 			position: absolute;
 			top: calc(50% - 3px);
-			left: 0.5rem;
+			inset-inline-start: 0.5rem;
 		}
 		// rotate arrow when opened
 		&.open::before {

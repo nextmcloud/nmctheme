@@ -218,8 +218,8 @@
 					margin: 0;
 					min-height: unset;
 					height: 40px;
-					padding-left: 0.5rem;
-					padding-right: 0.5rem;
+					padding-inline-start: 0.5rem;
+					padding-inline-end: 0.5rem;
 					width: auto !important;
 
 					&.button-vue--icon-only {
@@ -457,8 +457,8 @@
 						height: 3rem;
 						background-size: 20px;
 						bottom: 0;
-						left: 0;
-						right: unset;
+						inset-inline-start: 0;
+						inset-inline-end: unset;
 						top: unset;
 						z-index: 999;
 
@@ -544,7 +544,7 @@
 
 				.checkbox-radio-switch-checkbox {
 					top: -2px;
-					right: 2px;
+					inset-inline-end: 2px;
 
 					.checkbox-content {
 						background: none;
@@ -1216,8 +1216,8 @@
 				background-color: var(--color-primary);
 				border: 0;
 				color: var(--nmc-color-text-and-icon-white);
-				margin-right: 0;
-				margin-left: 0;
+				margin-inline-end: 0;
+				margin-inline-start: 0;
 
 				&:hover:not(:disabled) {
 					background-color: var(--color-primary-hover);
@@ -1432,7 +1432,7 @@
 
 		.checkbox-radio-switch.selection-checkbox {
 			top: 2px;
-			right: 2px;
+			inset-inline-end: 2px;
 
 			.checkbox-content {
 				background: transparent;
@@ -1942,8 +1942,8 @@
 
 				// Icon-only button
 				&--icon-only {
-					padding-left: calc(0.25rem - 1px);
-					padding-right: calc(0.25rem - 1px);
+					padding-inline-start: calc(0.25rem - 1px);
+					padding-inline-end: calc(0.25rem - 1px);
 				}
 
 				.plus-icon {
@@ -1993,8 +1993,8 @@
 
 				// Icon-only button
 				&--icon-only {
-					padding-left: calc(0.25rem - 1px);
-					padding-right: calc(0.25rem - 1px);
+					padding-inline-start: calc(0.25rem - 1px);
+					padding-inline-end: calc(0.25rem - 1px);
 				}
 			}
 		}
@@ -2162,8 +2162,8 @@
 				.photos-picker__actions__buttons {
 					gap: 10px;
 					button {
-						padding-left: 0.1rem;
-    					padding-right: 1.20rem;
+						padding-inline-start: 0.1rem;
+                        padding-inline-end: 1.20rem;
 					}
 				}
 			}

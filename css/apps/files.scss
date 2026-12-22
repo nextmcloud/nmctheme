@@ -242,7 +242,7 @@ $files-empty-illustrations: (
 
 	#app-navigation-toggle {
 		height: 54px;
-		left: 0;
+		inset-inline-start: 0;
 		top: 0;
 		width: 54px;
 	}
@@ -251,7 +251,7 @@ $files-empty-illustrations: (
 		height: 54px;
 		opacity: 1;
 		position: absolute;
-		right: 0;
+		inset-inline-end: 0;
 		top: 0;
 		width: 54px;
 
@@ -381,7 +381,7 @@ table.files-filestable {
 				.input-field__icon.input-field__icon--trailing {	
 					top: 0;
 					bottom: 0;
-					right: 0;
+					inset-inline-end: 0;
 				}
 			}
 		}
@@ -819,7 +819,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 				&:not(:empty)::before {
 					content: "";
 					position: absolute;
-					left: -1rem;
+					inset-inline-start: -1rem;
 					top: 50%;
 					transform: translateY(-50%);
 					width: 1px;
@@ -923,10 +923,10 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 			// Style the X button
 			button {
-				padding-left: 0;
-				padding-right: 0;
-				margin-left: 0;
-				margin-right: 0;
+				padding-inline-start: 0;
+				padding-inline-end: 0;
+				margin-inline-start: 0;
+				margin-inline-end: 0;
 				min-width: 16px;
 				width: auto;
 
@@ -1008,8 +1008,8 @@ form.upload-picker.files-list__header-upload-button--narrow {
 						width: 44px;
 						height: 44px;
 						top: 0.35rem;
-						left: 0.5rem;
-						right: unset;
+						inset-inline-start: 0.5rem;
+						inset-inline-end: unset;
 						@include files-checkboxes-v28;
 
 						span.checkbox-content {
@@ -1023,8 +1023,8 @@ form.upload-picker.files-list__header-upload-button--narrow {
 							width: 100%;
     						height: 100%;
     						padding-top: 1rem;
-							margin-right: unset;
-							margin-left: unset;
+							margin-inline-end: unset;
+							margin-inline-start: unset;
 							z-index: unset;
 
 							.material-design-icon:not(.play-circle-icon) {
@@ -1106,7 +1106,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 								min-width: 1.5rem;
 								width: 1.5rem !important;
 							}
-							right: 0.25rem;
+							inset-inline-end: 0.25rem;
     						bottom: 0;
 					}
 
@@ -1281,8 +1281,8 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 			.files-list__row-icon {
 				flex: 0 0 3rem;
-				margin-right: 0;
-				margin-left: 0;
+				margin-inline-end: 0;
+				margin-inline-start: 0;
 				z-index: 100;
 
 				.material-design-icon:not(.play-circle-icon) {
@@ -1840,8 +1840,8 @@ body.nmc-public-nodownload {
 					--icon-size: var(--checkbox-size);
 
 					label.checkbox-radio-switch__label {
-						margin-left: 20px;
-						margin-right: 16px;
+						margin-inline-start: 20px;
+						margin-inline-end: 16px;
 					}
 				}
 			}
@@ -1873,8 +1873,8 @@ body.nmc-public-nodownload {
 			}
 
 			.files-list__row-icon {
-				margin-right: 16px;
-				margin-left: 24px;
+				margin-inline-end: 16px;
+				margin-inline-start: 24px;
 				z-index: 100;
 			}
 		}
