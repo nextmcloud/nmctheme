@@ -150,7 +150,7 @@ $files-empty-illustrations: (
 }
 
 // text and icon colors for table columns
-@mixin files-table-columns-v28 {
+@mixin files-table-columns {
 	.button-vue__wrapper {
 		&:hover {
 			.files-list__column-sort-button-text {
@@ -175,7 +175,7 @@ $files-empty-illustrations: (
 	}
 }
 
-@mixin files-checkboxes-v28 {
+@mixin files-checkboxes {
 
 	span.checkbox-radio-switch-checkbox {
 
@@ -246,28 +246,8 @@ $files-empty-illustrations: (
 
 }
 
-table.files-filestable {
 
-	thead {
-		background-color: var(--color-main-background);
-		opacity: 0.97;
-		top: 54px;
-
-		th {
-
-			&.column-selection {
-				min-width: 100px;
-				width: 100px;
-			}
-
-			&.column-name {
-				width: 100vw;
-			}
-		}
-	}
-}
-
-/*------------------------------------ v28 - specific styling ------------------------------------*/
+// Files dialogs and application styling
 #body-user {
 
 	// files modal search input
@@ -594,40 +574,15 @@ form.upload-picker.files-list__header-upload-button--narrow {
 	}
 
 	.files-list {
-		// NC33 derives the sticky offsets of the table header and the selection
-		// overlay from this, so it has to equal the filters row's real height.
+
+		// Keep the sticky header aligned with the filter row height.
 		--fixed-block-start-position: 32px;
 
-		div[role="thead"] {
-			.files-list__row-trashbin-original-location {
-				width: 150px !important;
 
-				button.files-list__column-sort-button {
-					padding-inline-start: 4px;
-				}
-			}
-		}
 
-		.files-list__row-trashbin-deleted-by {
-			display: none;
-		}
 
-		// Sized to the thead row height below, so selecting files covers the header
-		// instead of leaving a sliver of it showing.
-		&__thead-overlay {
-			border: 0;
-			height: 56px;
-			flex-basis: 56px;
-			margin-block: 0;
-			margin-inline-start: 4rem;
-			padding-inline-end: 1rem;
-		}
 
-		table.files-list__table--with-thead-overlay {
-			margin-block-start: -56px;
-		}
-
-		// Chip styling for the NC33 filters; nmcfiles.ts relocates them here.
+		// File filter chip styling; nmcfiles.ts relocates the filters here.
 		[data-test-id="files-list-filters"] {
 			display: flex;
 			align-items: center;
@@ -813,7 +768,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 			}
 		}
 
-		// File Grid View for v30
+		// File grid view
 		&.files-list--grid {
 
 			tbody.files-list__tbody {
@@ -851,7 +806,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 						top: 0.35rem;
 						inset-inline-start: 0.5rem;
 						inset-inline-end: unset;
-						@include files-checkboxes-v28;
+						@include files-checkboxes;
 
 						span.checkbox-content {
 							padding: 0;
@@ -1006,7 +961,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 				background-color: var(--color-main-background);
 				opacity: 1;
 
-				@include files-checkboxes-v28;
+				@include files-checkboxes;
 
 				th.files-list__column.files-list__ {
 					&row-checkbox {
@@ -1026,7 +981,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 							margin: 0;
 						}
 
-						@include files-table-columns-v28;
+						@include files-table-columns;
 					}
 
 
@@ -1046,7 +1001,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 							margin: 0;
 						}
 
-						@include files-table-columns-v28;
+						@include files-table-columns;
 					}
 					
 					&row-mime {
@@ -1117,7 +1072,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 		}
 
 
-		// Not File Grid View for v30
+		// File table view
 		&:not(.files-list--grid) {
 
 			.files-list__row-icon {
@@ -1165,7 +1120,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 			}
 
 
-			@include files-checkboxes-v28;
+			@include files-checkboxes;
 
 			tbody {
 
@@ -1622,11 +1577,10 @@ body.nmc-public-nodownload {
 	
 }
 
-// Hide WebDAV, Warnings, and Keyboard shortcuts sections in Files settings
+// Hide WebDAV and warnings sections in Files settings
 .app-settings__content {
 	#settings-section_webdav,
-	#settings-section_warning,
-	#settings-section_shortcuts {
+	#settings-section_warning {
 		display: none;
 	}
 }
@@ -1638,9 +1592,6 @@ body.nmc-public-nodownload {
 		// Context menu when table header checkbox is checked
 		&+.vue-recycle-scroller {
 
-			.files-list__row-column-custom.files-list__row-trashbin-deleted {
-				color: var(--color-main-text);
-			}
 
 			.files-list__row-checkbox {
 
