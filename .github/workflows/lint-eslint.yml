@@ -50,4 +50,4 @@ jobs:
         run: npm run lint
 
       - name: Run Stylelint
-        run: npm run stylelint -- --max-warnings 6
+        run: npm run stylelint -- --max-warnings 5
