@@ -429,30 +429,7 @@
 					}
 				}
 
-				.file__favorite {
 
-					.star-icon {
-						background-image: var(--icon-starred-yellow);
-					}
-				}
-
-				.hover-overlay {
-					background: linear-gradient(0deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 100%);
-					border-radius: var(--border-radius-large);
-					height: 50%;
-					min-height: 3rem;
-					justify-content: space-between;
-
-					.actions-right{
-						display: grid;
-						gap: 0 30px;
-						grid: auto-flow/3fr 3fr;
-
-						@media screen and (max-width: variables.$breakpoint-mobile) {
-							display: none;
-						}
-					}
-				}
 
 				.delete-icon {
 					background-image: var(--original-icon-delete-white);
@@ -562,33 +539,6 @@
 		.collections,
 		.collection {
 
-			#collection-add {
-				.button-vue {
-
-					&__wrapper {
-						flex-direction: column;
-					}
-
-					&__icon {
-						background-image: var(--icon-add-dark);
-						background-position: center;
-						background-repeat: no-repeat;
-						background-size: 4rem;
-						margin-bottom: 1rem;
-						filter: var(--nmc-color-icon) !important;
-
-						svg {
-							display: none;
-						}
-					}
-
-					&__text {
-						font-weight: bold;
-						font-size: 1.25rem;
-						line-height: 1.5rem;
-					}
-				}
-			}
 
 			.collection-cover {
 				background-color: var(--color-main-background);
@@ -619,10 +569,6 @@
 				}
 			}
 
-			&__title {
-				line-height: normal;
-				margin-top: 24px;
-			}
 		}
 
 		.empty-content {
@@ -1815,21 +1761,6 @@
 // Share Album modal window
 #body-user .modal-container {
 
-	.sharingAlbum{
-		&__divider {
-			border-bottom: 1px solid var(--color-border);
-			margin-bottom: 1rem;
-			text-align: center;
-		}
-
-		&__or {
-			background-color: var(--color-main-background);
-			bottom: -0.75rem;
-			font-size: 14px;
-			padding: 0.75rem;
-			position: relative;
-		}
-	}
 
 	.manage-collaborators{
 		.actions {
@@ -1853,14 +1784,6 @@
 			line-height: initial;
 		}
 
-		.album-sharing-search form {
-			min-width: auto;
-    		width: 100%;
-    		margin: 0.75rem 0;
-			.vs__dropdown-toggle {
-				margin: 0.75rem 0;
-			}
-		}
 
 		.actions {
 			h2 {
