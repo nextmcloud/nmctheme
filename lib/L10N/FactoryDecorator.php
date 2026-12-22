@@ -353,8 +353,46 @@ class FactoryDecorator implements IFactory {
 		});
 	}
 
+	/**
+	 * Check whether NMCTheme provides translations for an app and language.
+	 */
+	public function hasOverrides(string $app, string $lang): bool {
+		if (!$this->isSupportedLocale($lang)) {
+			return false;
+		}
+
+		$this->overrides[$lang] ??= $this->getOverrides($lang);
+
+		return !empty($this->overrides[$lang][$app]);
+	}
+
 	public function findLanguage(?string $appId = null): string {
-		return $this->filterLocale($this->decoratedFactory->findLanguage($appId));
+		$language = $this->filterLocale(
+			$this->decoratedFactory->findLanguage($appId)
+		);
+
+		// Preserve the original language selection for existing translations.
+		if ($appId === null || $appId === '' || $language !== 'en') {
+			return $language;
+		}
+
+		// Only extend language selection for apps without non-English
+		// translations of their own.
+		$availableLanguages = $this->decoratedFactory->findAvailableLanguages($appId);
+
+		if (array_diff($availableLanguages, ['en']) !== []) {
+			return $language;
+		}
+
+		$preferredLanguage = $this->filterLocale(
+			$this->decoratedFactory->findLanguage('core')
+		);
+
+		if ($this->hasOverrides($appId, $preferredLanguage)) {
+			return $preferredLanguage;
+		}
+
+		return $language;
 	}
 
 	public function findGenericLanguage(?string $appId = null): string {

@@ -243,6 +243,7 @@
       "A bright black on white design." : "A bright black on white design.",
       "Dark Design" : "Dark Design",
       "Enable dark design" : "Enable dark design",
+      "A dark design.": "A dark design with white text on a black background.",
       "A dark design to relieve eye strain." : "A dark design to relieve eye strain."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
