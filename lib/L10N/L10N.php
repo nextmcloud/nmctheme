@@ -21,6 +21,7 @@ declare(strict_types=1);
  * @license AGPL-3.0
  *
  */
+
 namespace OCA\NMCTheme\L10N;
 
 use OC\L10N\L10N as CoreL10N;

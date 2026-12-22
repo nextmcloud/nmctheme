@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @copyright Copyright (c) 2023 T-Systems International
  *
@@ -18,94 +19,61 @@ use OC\Template\JSResourceLocator;
 use OCA\NMCTheme\L10N\FactoryDecorator;
 use OCP\App\IAppManager;
 use OCP\IConfig;
+use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
-use OCP\Server;
 use Psr\Log\LoggerInterface;
 
 class JSResourceLocatorExtension extends JSResourceLocator {
-	private const LANG_THEME_URL = '/index.php/apps/nmctheme/lang';
-
-	private $ownAppManager;
-
-	/**
-	 * The constructor changed between V25 and V27 multiple times,
-	 * so we try to handle different backports in this constructor.
-	 *
-	 */
-	public function __construct(LoggerInterface $logger, IConfig $config, JSCombiner $jsCombiner, IAppManager $appManager) {
-		$this->ownAppManager = $appManager;
-
-		// V33
-		try {
-			parent::__construct($logger, $config, $jsCombiner, $appManager);
-			return;
-		} catch (\Throwable $eWrongConstructNC33) {
-			// ignore the exception, try another constructor
-		}
-
-		// later
-		try {
-			parent::__construct($logger, $config, $jsCombiner, $appManager);
-			return;
-		} catch (\Throwable $eWrongConstruct1) {
-			// ignore the exception, try another constructor
-		}
-
-		// V26
-		try {
-			parent::__construct($logger, $jsCombiner);
-			return;
-		} catch (\Throwable $eWrongConstruct2) {
-			// ignore the exception, try another constructor
-		}
-
-		// V25
-		parent::__construct($logger,
-			'',
-			[ \OC::$SERVERROOT => \OC::$WEBROOT ],
-			[ \OC::$SERVERROOT => \OC::$WEBROOT ],
-			$jsCombiner);
-		return;
+	public function __construct(
+		LoggerInterface $logger,
+		IConfig $config,
+		JSCombiner $jsCombiner,
+		IAppManager $appManager,
+		private readonly IFactory $factory,
+		private readonly IURLGenerator $urlGenerator,
+	) {
+		parent::__construct($logger, $config, $jsCombiner, $appManager);
 	}
 
-	/**
-	 * Deviate all language requests to the nmctheme language extension service
-	 */
-	public function doFind(string $script): void {
-		// Translation extensions
-		if (str_contains($script, '/l10n/')) {
-			// Load translations provided by the app or NMCTheme.
-			$pos = strpos($script, '/');
-			$app = substr($script, 0, $pos);
-			$file = substr($script, $pos, strlen($script));
-			if ($app === 'core' || $app === '') {
-				$this->append(\OC::$SERVERROOT, $app . $file .".js", \OC::$WEBROOT . self::LANG_THEME_URL, false);
-				return;
-			}
+	#[\Override]
+	public function doFind(string $resource): void {
+		if (
+			$this->factory instanceof FactoryDecorator
+			&& preg_match(
+				'~\A([a-zA-Z0-9_-]*)/l10n/([a-zA-Z0-9_@-]+)\z~',
+				$resource,
+				$matches,
+			)
+		) {
+			$app = $matches[1] === '' ? 'core' : $matches[1];
+			$lang = $matches[2];
 
-			$appPath = $this->ownAppManager->getAppPath($app);
-			$hasTranslations = is_file($appPath . $file . '.json');
+			$catalog = $this->factory->getTranslationCatalog($app, $lang);
 
-			// NMCTheme may provide translations for apps without
-			// their own translation files.
-			if (!$hasTranslations && preg_match(
-				'~\A/l10n/([a-zA-Z0-9_@-]+)\z~',
-				$file,
-				$matches
-			)) {
-				$factory = Server::get(IFactory::class);
+			if ($catalog['translations'] !== []) {
+				$route = $this->urlGenerator->linkToRoute(
+					'nmctheme.L10NAppend.getTranslations',
+					[
+						'app' => $app,
+						'lang' => $lang,
+					],
+				);
 
-				$hasTranslations = $factory instanceof FactoryDecorator
-					&& $factory->hasOverrides($app, $matches[1]);
-			}
+				// Separate the route prefix from app/l10n/language.js.
+				$webRoot = dirname($route, 3);
+				$file = substr($route, strlen($webRoot) + 1);
 
-			if ($hasTranslations) {
-				$this->append(\OC::$SERVERROOT, $app . $file . '.js', \OC::$WEBROOT . self::LANG_THEME_URL, false);
+				$this->append(
+					$this->serverroot,
+					$file,
+					$webRoot,
+					false,
+				);
+
 				return;
 			}
 		}
 
-		parent::doFind($script);
+		parent::doFind($resource);
 	}
-
 }

@@ -22,8 +22,8 @@ class NMCThemesServiceTest extends NMCThemesServiceTestCase {
 			->method('getSystemValueString')
 			->willReturn('');
 
-		$this->config
-			->method('getUserValue')
+		$this->userConfig
+			->method('getValueString')
 			->with('test-user', 'nmctheme', 'enabled-themes', '[]')
 			->willReturn($storedThemes);
 
@@ -37,9 +37,9 @@ class NMCThemesServiceTest extends NMCThemesServiceTestCase {
 	}
 
 	private function expectStoredThemes(array $themes): void {
-		$this->config
+		$this->userConfig
 			->expects(self::once())
-			->method('setUserValue')
+			->method('setValueString')
 			->with(
 				'test-user',
 				'nmctheme',
@@ -67,7 +67,7 @@ class NMCThemesServiceTest extends NMCThemesServiceTestCase {
 		$this->config->method('getSystemValueString')->willReturn('');
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$this->config->expects(self::never())->method('getUserValue');
+		$this->userConfig->expects(self::never())->method('getValueString');
 
 		$this->assertSame(
 			['default', ...self::STATIC_THEMES],
@@ -92,7 +92,7 @@ class NMCThemesServiceTest extends NMCThemesServiceTestCase {
 			->willReturn($themeId);
 
 		$this->userSession->expects(self::never())->method('getUser');
-		$this->config->expects(self::never())->method('getUserValue');
+		$this->userConfig->expects(self::never())->method('getValueString');
 
 		$this->assertSame(
 			[$themeId, ...self::STATIC_THEMES],
@@ -157,7 +157,7 @@ class NMCThemesServiceTest extends NMCThemesServiceTestCase {
 	public function testUserThemeSelection(string $stored, array $expected): void {
 		$this->configureUser($stored);
 
-		$this->config->expects(self::never())->method('setUserValue');
+		$this->userConfig->expects(self::never())->method('setValueString');
 
 		$this->assertSame(
 			[...$expected, ...self::STATIC_THEMES],
@@ -220,7 +220,7 @@ class NMCThemesServiceTest extends NMCThemesServiceTestCase {
 	public function testStaticThemeCannotBeDisabled(): void {
 		$this->configureUser('["dark-magenta"]');
 
-		$this->config->expects(self::never())->method('setUserValue');
+		$this->userConfig->expects(self::never())->method('setValueString');
 
 		$this->assertSame(
 			['dark-magenta', ...self::STATIC_THEMES],
@@ -231,7 +231,7 @@ class NMCThemesServiceTest extends NMCThemesServiceTestCase {
 	public function testDefaultThemeCannotBeDisabled(): void {
 		$this->configureUser('["default"]');
 
-		$this->config->expects(self::never())->method('setUserValue');
+		$this->userConfig->expects(self::never())->method('setValueString');
 
 		$this->assertSame(
 			['default', ...self::STATIC_THEMES],
@@ -245,7 +245,7 @@ class NMCThemesServiceTest extends NMCThemesServiceTestCase {
 		$theme = $this->createMock(ITheme::class);
 		$theme->method('getId')->willReturn('unknown-theme');
 
-		$this->config->expects(self::never())->method('setUserValue');
+		$this->userConfig->expects(self::never())->method('setValueString');
 
 		$this->assertSame(
 			['dark-magenta', ...self::STATIC_THEMES],
@@ -258,7 +258,7 @@ class NMCThemesServiceTest extends NMCThemesServiceTestCase {
 			->method('getSystemValueString')
 			->willReturn('dark-magenta');
 
-		$this->config->expects(self::never())->method('setUserValue');
+		$this->userConfig->expects(self::never())->method('setValueString');
 		$this->userSession->expects(self::never())->method('getUser');
 
 		$expected = ['dark-magenta', ...self::STATIC_THEMES];

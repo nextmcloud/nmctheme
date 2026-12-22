@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @copyright Copyright (c) 2023 T-Systems International
  *
@@ -13,8 +14,8 @@ use OC\AppFramework\Bootstrap\Coordinator;
 use OC\AppFramework\DependencyInjection\DIContainer;
 use OC\L10N\Factory;
 use OC\NavigationManager;
-use OC\Preview\MimeIconProvider;
 use OC\Search\SearchComposer;
+use OC\ServerContainer;
 use OC\Template\JSCombiner;
 use OC\Template\JSResourceLocator;
 use OC\URLGenerator;
@@ -25,6 +26,7 @@ use OCA\NMCTheme\Listener\BeforeTemplateRenderedListener;
 use OCA\NMCTheme\MimeIconProviderDecorator;
 use OCA\NMCTheme\NavigationManagerDecorator;
 use OCA\NMCTheme\Search\SearchComposerDecorator;
+use OCA\NMCTheme\Service\MimeTypeAliasResolver;
 use OCA\NMCTheme\Service\NMCThemesService;
 use OCA\NMCTheme\Themes\Magenta;
 use OCA\NMCTheme\Themes\MagentaDark;
@@ -39,7 +41,6 @@ use OCA\Theming\Themes\DyslexiaFont;
 use OCA\Theming\Themes\HighContrastTheme;
 use OCA\Theming\Themes\LightTheme;
 use OCA\Theming\Themes\ReducedMotion;
-use OCP\IAppConfig;
 use OCP\App\IAppManager;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -48,10 +49,11 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeLoginTemplateRenderedEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\QueryException;
+use OCP\Config\IUserConfig;
 use OCP\Files\IMimeTypeDetector;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\INavigationManager;
-
 // FIXME: required private accesses; we have to find better ways
 // when integrating upstream
 use OCP\IURLGenerator;
@@ -62,10 +64,31 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 class Application extends App implements IBootstrap {
-	public const APP_ID = 'nmctheme';
+	public const string APP_ID = 'nmctheme';
 
+	/**
+	 * @psalm-api
+	 */
 	public function __construct() {
 		parent::__construct(self::APP_ID);
+	}
+
+	/**
+	 * Access the internal server container to register core decorators.
+	 *
+	 * Nextcloud 35 exposes the app container as a PSR container, which
+	 * does not provide the internal getServer() method.
+	 */
+	private function getServerContainer(): ServerContainer {
+		$container = $this->getContainer();
+
+		if (!$container instanceof DIContainer) {
+			throw new \LogicException(
+				'NMCTheme requires the Nextcloud DI container',
+			);
+		}
+
+		return $container->getServer();
 	}
 
 	/**
@@ -80,12 +103,12 @@ class Application extends App implements IBootstrap {
 	 * The "foreign" theming container can the be used for enforcing the registration
 	 * of the NMCThemesService factory method.
 	 */
-	public function otherAppContainer(string $appName) {
+	public function otherAppContainer(string $appName): DIContainer {
 		try {
-			$container = \OC::$server->getRegisteredAppContainer($appName);
+			$container = $this->getServerContainer()->getRegisteredAppContainer($appName);
 		} catch (QueryException $e) {
 			$container = new DIContainer($appName);
-			\OC::$server->registerAppContainer($appName, $container);
+			$this->getServerContainer()->registerAppContainer($appName, $container);
 		}
 
 		return $container;
@@ -94,10 +117,10 @@ class Application extends App implements IBootstrap {
 	/**
 	 * Decorate the IURLGenerator to intercept request for theming favicons.
 	 */
-	protected function registerURLGeneratorDecorator(IRegistrationContext $context) {
-		$this->getContainer()->getServer()->registerService(IURLGenerator::class, function ($c) {
+	protected function registerURLGeneratorDecorator(): void {
+		$this->getServerContainer()->registerService(IURLGenerator::class, function () {
 			return new URLGeneratorDecorator(
-				$this->getContainer()->getServer()->query(URLGenerator::class),
+				$this->getServerContainer()->get(URLGenerator::class),
 			);
 		});
 	}
@@ -105,8 +128,8 @@ class Application extends App implements IBootstrap {
 	/**
 	 * Take mimetype customisations out of our nmctheme package, not from anywhere else
 	 */
-	protected function registerMimeTypeCustomisations(IRegistrationContext $context) {
-		$this->getContainer()->getServer()->registerService(IMimeTypeDetector::class, function (ContainerInterface $c) {
+	protected function registerMimeTypeCustomisations(): void {
+		$this->getServerContainer()->registerService(IMimeTypeDetector::class, function (ContainerInterface $c) {
 			return new \OC\Files\Type\Detection(
 				$c->get(IURLGenerator::class),
 				$c->get(LoggerInterface::class),
@@ -119,13 +142,15 @@ class Application extends App implements IBootstrap {
 	/**
 	 * Decorate the IURLGenerator to intercept request for theming favicons.
 	 */
-	protected function registerJSResourceLocatorExtension(IRegistrationContext $context) {
-		$this->getContainer()->getServer()->registerService(JSResourceLocator::class, function (ContainerInterface $c) {
+	protected function registerJSResourceLocatorExtension(): void {
+		$this->getServerContainer()->registerService(JSResourceLocator::class, function (ContainerInterface $c) {
 			return new JSResourceLocatorExtension(
 				$c->get(LoggerInterface::class),
 				$c->get(IConfig::class),
-				$this->getContainer()->getServer()->query(JSCombiner::class),
-				$c->get(IAppManager::class)
+				$this->getServerContainer()->get(JSCombiner::class),
+				$c->get(IAppManager::class),
+				$c->get(IFactory::class),
+				$c->get(IURLGenerator::class),
 			);
 		});
 	}
@@ -133,12 +158,13 @@ class Application extends App implements IBootstrap {
 	/**
 	 * Decorate the IMimeIconProvider.
 	 */
-	protected function registerMimeIconProviderDecorator(IRegistrationContext $context) {
-		$this->getContainer()->getServer()->registerService(IMimeIconProvider::class, function (ContainerInterface $c) {
+	protected function registerMimeIconProviderDecorator(): void {
+		$this->getServerContainer()->registerService(IMimeIconProvider::class, function (ContainerInterface $c) {
 			return new MimeIconProviderDecorator(
-				$c->get(IConfig::class),
-				$this->getContainer()->getServer()->query(MimeIconProvider::class),
-				$c->get(IMimeTypeDetector::class),
+				new MimeTypeAliasResolver(
+					$c->get(IMimeTypeDetector::class),
+				),
+				$c->get(IAppManager::class),
 				$c->get(IURLGenerator::class),
 			);
 		});
@@ -147,11 +173,11 @@ class Application extends App implements IBootstrap {
 	/**
 	 * Decorate the INavigationManager.
 	 */
-	protected function registerNavigationManagerDecorator(IRegistrationContext $context) {
-		$this->getContainer()->getServer()->registerService(INavigationManager::class, function (ContainerInterface $c) {
+	protected function registerNavigationManagerDecorator(): void {
+		$this->getServerContainer()->registerService(INavigationManager::class, function (ContainerInterface $c) {
 			return new NavigationManagerDecorator(
 				$c->get(IConfig::class),
-				$this->getContainer()->getServer()->query(NavigationManager::class),
+				$this->getServerContainer()->get(NavigationManager::class),
 			);
 		});
 	}
@@ -165,13 +191,14 @@ class Application extends App implements IBootstrap {
 	 * to resolve translation files independently of private methods
 	 * in the Nextcloud L10N factory.
 	 */
-	protected function registerIFactoryDecorator(IRegistrationContext $context) {
-		$this->getContainer()->getServer()->registerService(IFactory::class, function (ContainerInterface $c) {
+	protected function registerIFactoryDecorator(IRegistrationContext $context): void {
+		$this->getServerContainer()->registerService(IFactory::class, function (ContainerInterface $c) {
 			return new FactoryDecorator(
 				$c->get(IConfig::class),
-				$this->getContainer()->getServer()->query(Factory::class),
+				$this->getServerContainer()->get(Factory::class),
 				$c->get(IAppManager::class),
 				\OC::$SERVERROOT,
+				$c->get(LoggerInterface::class),
 			);
 		});
 
@@ -185,8 +212,8 @@ class Application extends App implements IBootstrap {
 	 *
 	 * For blacklisting, the ids of the Search\IProvider is used
 	 */
-	protected function registerSearchComposerDecorator(IRegistrationContext $context) {
-		$this->getContainer()->getServer()->registerService(\OC\Search\SearchComposer::class,
+	protected function registerSearchComposerDecorator(): void {
+		$this->getServerContainer()->registerService(\OC\Search\SearchComposer::class,
 			function (ContainerInterface $c) {
 				return new SearchComposerDecorator(
 					new SearchComposer(
@@ -218,6 +245,7 @@ class Application extends App implements IBootstrap {
 	 * - the translations (to be overridden)
 	 * - the favicons
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
 
 		/**
@@ -225,10 +253,11 @@ class Application extends App implements IBootstrap {
 		 */
 
 		// explicitly register own NMCThemesManager to override the Nextcloud standard
-		$this->otherAppContainer("theming")->registerService(ThemesService::class, function ($c) {
+		$this->otherAppContainer('theming')->registerService(ThemesService::class, function (ContainerInterface $c) {
 			return new NMCThemesService(
 				$c->get(IUserSession::class),
 				$c->get(IConfig::class),
+				$c->get(IUserConfig::class),
 				$c->get(LoggerInterface::class),
 				$c->get(Magenta::class),
 				[$c->get(MagentaLight::class), $c->get(MagentaDark::class)],
@@ -244,25 +273,25 @@ class Application extends App implements IBootstrap {
 		});
 
 		// intercept language reference generation to deviate to appender service
-		$this->registerJSResourceLocatorExtension($context);
+		$this->registerJSResourceLocatorExtension();
 
 		// intercept requests for favicons to enforce own behavior
-		$this->registerURLGeneratorDecorator($context);
+		$this->registerURLGeneratorDecorator();
 
 		// intercept requests for main navigation elements
-		$this->registerMimeIconProviderDecorator($context);
+		$this->registerMimeIconProviderDecorator();
 
 		// intercept requests for main navigation elements
-		$this->registerNavigationManagerDecorator($context);
+		$this->registerNavigationManagerDecorator();
 
 		// intercept requests for translations, theme specific translations have prio
 		$this->registerIFactoryDecorator($context);
 
 		// load mimetype customisations from within the theme to keep all customisations in one place
-		$this->registerMimeTypeCustomisations($context);
+		$this->registerMimeTypeCustomisations();
 
 		// blacklist unwanted search providers for full-text search
-		$this->registerSearchComposerDecorator($context);
+		$this->registerSearchComposerDecorator();
 
 		/**
 		 * Add listeners that can inject additional information or scripts before rendering
@@ -273,6 +302,7 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, BeforeTemplateRenderedListener::class);
 	}
 
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		// Load a minimal NMC fallback stylesheet for exception error pages.
 		// printExceptionErrorPage() bypasses the regular template rendering events

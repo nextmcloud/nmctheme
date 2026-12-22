@@ -1,0 +1,8 @@
+{
+    "example": {
+        "translations": {
+            "Shared": "NMC regional translation"
+        },
+        "pluralForm": "nplurals=2; plural=(n != 1);"
+    }
+}

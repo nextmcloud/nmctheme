@@ -13,22 +13,27 @@ declare(strict_types=1);
 namespace OCA\NMCTheme\Themes;
 
 class MagentaDark extends Magenta {
+	#[\Override]
 	public function getId(): string {
 		return 'dark-magenta';
 	}
 
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l->t('Dark Design');
 	}
 
+	#[\Override]
 	public function getEnableLabel(): string {
 		return $this->l->t('Enable dark design');
 	}
 
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l->t('A dark design.');
 	}
 
+	#[\Override]
 	public function getMediaQuery(): string {
 		return '(prefers-color-scheme: dark)';
 	}

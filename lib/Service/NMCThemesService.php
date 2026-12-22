@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @copyright Copyright (c) 2023 T-Systems International
  *
@@ -11,17 +12,15 @@ namespace OCA\NMCTheme\Service;
 
 use OCA\NMCTheme\AppInfo\Application;
 use OCA\Theming\ITheme;
-
 use OCA\Theming\Service\ThemesService;
-
 use OCA\Theming\Themes\DarkHighContrastTheme;
 use OCA\Theming\Themes\DarkTheme;
-
 use OCA\Theming\Themes\DefaultTheme;
 use OCA\Theming\Themes\DyslexiaFont;
 use OCA\Theming\Themes\HighContrastTheme;
 use OCA\Theming\Themes\LightTheme;
 use OCA\Theming\Themes\ReducedMotion;
+use OCP\Config\IUserConfig;
 use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -53,15 +52,16 @@ class NMCThemesService extends ThemesService {
 	/**
 	 * Register the different types of themes on service creation
 	 *
-	 * @param ITheme   $default          The registered default theme that is
-	 *                                   used as fallback. It is also selectable.
+	 * @param ITheme $default The registered default theme that is
+	 *                        used as fallback. It is also selectable.
 	 * @param ITheme[] $selectableThemes a list of themes to select one from
 	 *                                   as the user theme
-	 * @param ITheme[] $staticThemes     a list of themes to always include
+	 * @param ITheme[] $staticThemes a list of themes to always include
 	 */
 	public function __construct(
 		IUserSession $userSession,
 		IConfig $config,
+		private readonly IUserConfig $userConfig,
 		LoggerInterface $logger,
 		ITheme $default,
 		array $selectableThemes,
@@ -90,10 +90,8 @@ class NMCThemesService extends ThemesService {
 		$this->userSession = $userSession;
 		$this->config = $config;
 
-		$mapThemeIds = function (ITheme $theme) {
-			return $theme->getId();
-		};
-		
+		$mapThemeIds = static fn (ITheme $theme): string => $theme->getId();
+
 		// Register themes
 		$this->staticThemeIds = array_map($mapThemeIds, $staticThemes);
 		// Register the system design using the default identifier.
@@ -108,7 +106,7 @@ class NMCThemesService extends ThemesService {
 			array_filter($nonStaticThemes, function (ITheme $theme) {
 				return $theme->getType() == ITheme::TYPE_THEME;
 			}));
-			
+
 		$this->selectableThemeIds[0] = 'default'; // The system design is always selectable.
 		$this->selectableFontIds = array_map($mapThemeIds,
 			array_filter($nonStaticThemes, function (ITheme $theme) {
@@ -121,6 +119,7 @@ class NMCThemesService extends ThemesService {
 	 *
 	 * @return ITheme[] the (id, $theme) map of registered themes
 	 */
+	#[\Override]
 	public function getThemes(): array {
 		return $this->themeClasses;
 	}
@@ -191,9 +190,12 @@ class NMCThemesService extends ThemesService {
 		$enabledThemes = $this->getUserThemes($user);
 		$themeId = $theme->getId();
 
+		if ($user === null) {
+			return $enabledThemes;
+		}
+
 		if (
-			$user === null
-			|| !in_array($themeId, $enabledThemes, true)
+			!in_array($themeId, $enabledThemes, true)
 			|| in_array($themeId, $this->staticThemeIds, true)
 		) {
 			return $enabledThemes;
@@ -231,7 +233,7 @@ class NMCThemesService extends ThemesService {
 			return $this->withStaticThemes(['default']);
 		}
 
-		$value = $this->config->getUserValue(
+		$value = $this->userConfig->getValueString(
 			$user->getUID(),
 			Application::APP_ID,
 			'enabled-themes',
@@ -283,7 +285,7 @@ class NMCThemesService extends ThemesService {
 	 * @param string[] $themeIds
 	 */
 	private function persistEnabledThemes(IUser $user, array $themeIds): void {
-		$this->config->setUserValue(
+		$this->userConfig->setValueString(
 			$user->getUID(),
 			Application::APP_ID,
 			'enabled-themes',

@@ -36,17 +36,19 @@ class URLGeneratorDecorator implements IURLGenerator {
 	/**
 	 * Redirect the theming touch icon route to MagentaCLOUD.
 	 */
+	#[\Override]
 	public function linkToRoute(string $routeName, array $arguments = []): string {
 		if ($routeName === 'theming.Icon.getTouchIcon') {
 			return $this->decorated->linkToRoute('nmctheme.TouchIcon.getTouchIcon', $arguments);
 		}
-		
+
 		return $this->decorated->linkToRoute($routeName, $arguments);
 	}
 
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function linkToRouteAbsolute(string $routeName, array $arguments = []): string {
 		return $this->decorated->linkToRouteAbsolute($routeName, $arguments);
 	}
@@ -54,6 +56,7 @@ class URLGeneratorDecorator implements IURLGenerator {
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function linkToOCSRouteAbsolute(string $routeName, array $arguments = []): string {
 		return $this->decorated->linkToOCSRouteAbsolute($routeName, $arguments);
 	}
@@ -61,6 +64,7 @@ class URLGeneratorDecorator implements IURLGenerator {
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function linkTo(string $appName, string $file, array $args = []): string {
 		return $this->decorated->linkTo($appName, $file, $args);
 	}
@@ -71,6 +75,7 @@ class URLGeneratorDecorator implements IURLGenerator {
 	 *
 	 * All other requests go to the standard URLGenerator
 	 */
+	#[\Override]
 	public function imagePath(string $appName, string $file): string {
 		if ($file === 'photos.svg' && $appName === 'photos') {
 			return $this->decorated->linkTo('nmctheme', 'img/media/all-media.svg');
@@ -91,14 +96,14 @@ class URLGeneratorDecorator implements IURLGenerator {
 		if ($file === 'favicon-mask.svg') {
 			return $this->decorated->linkTo('nmctheme', 'img/favicon-mask.svg');
 		}
-		
+
 		return $this->decorated->imagePath($appName, $file);
 	}
-
 
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function getAbsoluteURL(string $url): string {
 		return $this->decorated->getAbsoluteURL($url);
 	}
@@ -106,6 +111,7 @@ class URLGeneratorDecorator implements IURLGenerator {
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function linkToDocs(string $key): string {
 		return $this->decorated->linkToDocs($key);
 	}
@@ -113,6 +119,7 @@ class URLGeneratorDecorator implements IURLGenerator {
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function linkToDefaultPageUrl(): string {
 		return $this->decorated->linkToDefaultPageUrl();
 	}
@@ -120,6 +127,7 @@ class URLGeneratorDecorator implements IURLGenerator {
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function getBaseUrl(): string {
 		return $this->decorated->getBaseUrl();
 	}
@@ -127,6 +135,7 @@ class URLGeneratorDecorator implements IURLGenerator {
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function getWebroot(): string {
 		return $this->decorated->getWebroot();
 	}
@@ -134,6 +143,7 @@ class URLGeneratorDecorator implements IURLGenerator {
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function linkToRemote(string $service): string {
 		return $this->decorated->linkToRemote($service);
 	}
@@ -141,6 +151,7 @@ class URLGeneratorDecorator implements IURLGenerator {
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function getLogoutUrl(): string {
 		return $this->decorated->getLogoutUrl();
 	}

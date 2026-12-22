@@ -14,13 +14,17 @@ use OCP\App\IAppManager;
 use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 abstract class FactoryTestCase extends TestCase {
 	protected IConfig&MockObject $config;
 	protected Factory&MockObject $decorated;
 	protected IAppManager&MockObject $appManager;
 
-	protected function createFactory(?array $supportedLocales = null): FactoryDecorator {
+	protected function createFactory(
+		?array $supportedLocales = null,
+		?LoggerInterface $logger = null,
+	): FactoryDecorator {
 		$serverRoot = dirname(__DIR__, 2) . '/data/factory';
 
 		$this->config = $this->createMock(IConfig::class);
@@ -60,6 +64,7 @@ abstract class FactoryTestCase extends TestCase {
 			$this->decorated,
 			$this->appManager,
 			$serverRoot,
+			$logger ?? new \Psr\Log\NullLogger(),
 		);
 	}
 }

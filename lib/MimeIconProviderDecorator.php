@@ -12,67 +12,49 @@ declare(strict_types=1);
 
 namespace OCA\NMCTheme;
 
-use OCP\Files\IMimeTypeDetector;
-use OCP\IConfig;
+use OCA\NMCTheme\AppInfo\Application;
+use OCA\NMCTheme\Service\MimeTypeAliasResolver;
+use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\Preview\IMimeIconProvider;
 
 class MimeIconProviderDecorator implements IMimeIconProvider {
-
-	protected IConfig $config;
-	protected IMimeIconProvider $decorated;
-	protected IMimeTypeDetector $mimetypeDetector;
-	protected IURLGenerator $urlGenerator;
-
-	public function __construct(IConfig $config, IMimeIconProvider $decorated, IMimeTypeDetector $mimetypeDetector, IURLGenerator $urlGenerator) {
-		$this->config = $config;
-		$this->decorated = $decorated;
-		$this->mimetypeDetector = $mimetypeDetector;
-		$this->urlGenerator = $urlGenerator;
+	public function __construct(
+		private readonly MimeTypeAliasResolver $aliasResolver,
+		private readonly IAppManager $appManager,
+		private readonly IURLGenerator $urlGenerator,
+	) {
 	}
 
-	public function getMimeIconUrl(string $mime): null|string {
-		if (!$mime) {
+	#[\Override]
+	public function getMimeIconUrl(string $mime): ?string {
+		if ($mime === '') {
 			return null;
 		}
 
-		// Fetch all the aliases
-		$aliases = $this->mimetypeDetector->getAllAliases();
+		$mime = $this->aliasResolver->resolve($mime);
 
-		// Remove comments
-		$aliases = array_filter($aliases, static function ($key) {
-			return !($key === '' || $key[0] === '_');
-		}, ARRAY_FILTER_USE_KEY);
+		$appPath = $this->appManager->getAppPath(Application::APP_ID);
 
-		// Map all the aliases recursively
-		foreach ($aliases as $alias => $value) {
-			if ($alias === $mime) {
-				$mime = $value;
+		$iconNames = array_unique([
+			str_replace('/', '-', $mime),
+			explode('/', $mime, 2)[0],
+		]);
+
+		foreach ($iconNames as $iconName) {
+			if (!preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9_.+-]*\z/', $iconName)) {
+				continue;
 			}
-		}
 
-		$fileName = str_replace('/', '-', $mime);
+			$file = 'img/filetypes/' . $iconName . '.svg';
 
-		if ($url = $this->searchfileName($fileName)) {
-			return $url;
-		}
+			if (!is_file($appPath . '/' . $file)) {
+				continue;
+			}
 
-		$mimeType = explode('/', $mime)[0];
-
-		if ($url = $this->searchfileName($mimeType)) {
-			return $url;
-		}
-
-		return null;
-	}
-	
-	private function searchfileName(string $fileName): null|string {
-
-		// always return nmctheme style icons
-		$path = "/customapps/nmctheme/img/filetypes/$fileName.svg";
-
-		if (file_exists(\OC::$SERVERROOT . $path)) {
-			return $this->urlGenerator->getAbsoluteURL($path);
+			return $this->urlGenerator->getAbsoluteURL(
+				$this->urlGenerator->linkTo(Application::APP_ID, $file),
+			);
 		}
 
 		return null;

@@ -11,6 +11,7 @@ declare(strict_types=1);
  *
  * Test blacklisting of search providers to avoid unwanted test results
  */
+
 namespace OCA\NMCTheme\Test\Search;
 
 use OC\Search\FilterCollection;

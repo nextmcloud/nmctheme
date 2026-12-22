@@ -14,86 +14,90 @@ namespace OCA\NMCTheme;
 
 use OCP\IConfig;
 use OCP\INavigationManager;
+use OCP\IUser;
 
 class NavigationManagerDecorator implements INavigationManager {
-
-	protected IConfig $config;
-	protected INavigationManager $decorated;
-
-	public function __construct(IConfig $config, INavigationManager $decorated) {
-		$this->config = $config;
-		$this->decorated = $decorated;
+	public function __construct(
+		private readonly IConfig $config,
+		private readonly INavigationManager $decorated,
+	) {
 	}
 
-	/**
-	 * No decoration, only delegate.
-	 */
-	public function add($entry): void {
+	#[\Override]
+	public function add(array|callable $entry): void {
 		$this->decorated->add($entry);
 	}
 
-	/**
-	 * No decoration, only delegate.
-	 */
-	public function setActiveEntry($appId): void {
+	#[\Override]
+	public function setActiveEntry(string $appId): void {
 		$this->decorated->setActiveEntry($appId);
 	}
 
-	/**
-	 * No decoration, only delegate.
-	 */
+	#[\Override]
 	public function getActiveEntry(): ?string {
 		return $this->decorated->getActiveEntry();
 	}
 
-	/**
-	 * Deactivate use menu entries.
-	 */
+	#[\Override]
 	public function getAll(string $type = self::TYPE_APPS): array {
-		$all = $this->decorated->getAll($type);
+		$entries = $this->decorated->getAll($type);
 
-		if($type === 'settings') {
-			$deactivate = $this->config->getSystemValue('nmc_deactivate_user_menu_entry', false);
+		if ($type !== self::TYPE_SETTINGS && $type !== self::TYPE_ALL) {
+			return $entries;
+		}
 
-			foreach ($deactivate as $value) {
-				unset($all[$value]);
+		$disabledEntries = $this->config->getSystemValue(
+			'nmc_deactivate_user_menu_entry',
+			[],
+		);
+
+		if (!is_array($disabledEntries)) {
+			return $entries;
+		}
+
+		foreach ($disabledEntries as $id) {
+			if (!is_string($id)) {
+				continue;
+			}
+
+			if (
+				$type === self::TYPE_SETTINGS
+				|| ($entries[$id]['type'] ?? null) === self::TYPE_SETTINGS
+			) {
+				unset($entries[$id]);
 			}
 		}
 
-		return $all;
+		return $entries;
 	}
 
-	/**
-	 * No decoration, only delegate.
-	 */
+	#[\Override]
 	public function setUnreadCounter(string $id, int $unreadCounter): void {
 		$this->decorated->setUnreadCounter($id, $unreadCounter);
 	}
 
-	/**
-	 * No decoration, only delegate.
-	 */
+	#[\Override]
 	public function get(string $id): ?array {
 		return $this->decorated->get($id);
 	}
 
-	/**
-	 * No decoration, only delegate.
-	 */
-	public function getDefaultEntryIdForUser(?\OCP\IUser $user = null, bool $withFallbacks = true): string {
-		return $this->decorated->getDefaultEntryIdForUser($user, $withFallbacks);
+	#[\Override]
+	public function getDefaultEntryIdForUser(
+		?IUser $user = null,
+		bool $withFallbacks = true,
+	): string {
+		return $this->decorated->getDefaultEntryIdForUser(
+			$user,
+			$withFallbacks,
+		);
 	}
 
-	/**
-	 * No decoration, only delegate.
-	 */
+	#[\Override]
 	public function getDefaultEntryIds(): array {
 		return $this->decorated->getDefaultEntryIds();
 	}
 
-	/**
-	 * No decoration, only delegate.
-	 */
+	#[\Override]
 	public function setDefaultEntryIds(array $ids): void {
 		$this->decorated->setDefaultEntryIds($ids);
 	}

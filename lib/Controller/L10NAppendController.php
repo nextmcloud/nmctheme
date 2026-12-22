@@ -1,4 +1,5 @@
 <?php
+
 /**
  * @copyright Copyright (c) 2023 T-Systems International
  *
@@ -21,6 +22,8 @@ use OCP\IRequest;
 /**
  * Overrides app translations by theme translations
  * for JavaScript.
+ *
+ * @psalm-api
  */
 class L10NAppendController extends Controller {
 
@@ -28,7 +31,7 @@ class L10NAppendController extends Controller {
 
 	public function __construct(
 		IRequest $request,
-		FactoryDecorator $factory
+		FactoryDecorator $factory,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 		$this->factory = $factory;
@@ -44,29 +47,34 @@ class L10NAppendController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	public function getTranslations(string $app, string $lang): DataDisplayResponse {
-		if ($app !== 'core' && $app !== '') {
-			$app = basename($app);
-		}
+		$app = $app === '' ? 'core' : $app;
 
-		$translations = $this->factory->getTranslationsForApp($app, $lang);
-		$overrides = $this->factory->getOverrides($lang);
+		$catalog = $this->factory->getTranslationCatalog(
+			$app,
+			$lang,
+		);
 
-		if (array_key_exists($app, $overrides)) {
-			$translations = array_merge($translations, $overrides[$app]);
-		}
+		$registrations = '';
 
-		if (!empty($translations)) {
-			$registrations = 'OC.L10N.register("' . $app . '", ';
-			$registrations .= json_encode($translations, JSON_PRETTY_PRINT);
-			$registrations .= ",\n\"nplurals=2; plural=(n != 1);\");";
-		} else {
-			$registrations = '';
+		if ($catalog['translations'] !== []) {
+			$registrations = sprintf(
+				"OC.L10N.register(%s, %s,\n%s);",
+				json_encode($app, JSON_THROW_ON_ERROR | JSON_HEX_TAG),
+				json_encode(
+					$catalog['translations'],
+					JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR | JSON_HEX_TAG,
+				),
+				json_encode(
+					$catalog['pluralForm'],
+					JSON_THROW_ON_ERROR | JSON_HEX_TAG,
+				),
+			);
 		}
 
 		$response = new DataDisplayResponse(
 			$registrations,
 			Http::STATUS_OK,
-			['Content-Type' => 'application/javascript;charset=utf-8']
+			['Content-Type' => 'application/javascript;charset=utf-8'],
 		);
 
 		$response->cacheFor(86400);

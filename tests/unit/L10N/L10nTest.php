@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Copyright (c) 2016 Joas Schilling <nickvergessen@owncloud.com>
  * This file is licensed under the Affero General Public License version 3 or
@@ -24,7 +25,6 @@ class L10nTest extends TestCase {
 	private string $tz;
 	private string $l10nPath;
 
-
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -37,7 +37,6 @@ class L10nTest extends TestCase {
 		return $this->createMock(IFactory::class);
 	}
 
-
 	protected function tearDown(): void {
 		parent::tearDown();
 		date_default_timezone_set($this->tz);
@@ -48,7 +47,7 @@ class L10nTest extends TestCase {
 	 */
 	protected function readLangJson(string $lang) {
 		$translations = [];
-		$json = json_decode(file_get_contents($this->l10nPath . $lang . ".json"), true);
+		$json = json_decode(file_get_contents($this->l10nPath . $lang . '.json'), true);
 		if (!\is_array($json)) {
 			$jsonError = json_last_error();
 			\OC::$server->getLogger()->warning("Failed to load $filename - json error code: $jsonError", ['app' => 'l10n']);
@@ -57,7 +56,6 @@ class L10nTest extends TestCase {
 		}
 		return $translations;
 	}
-
 
 	public function testSimpleTranslationWithTrailingColon(): void {
 		$fac = $this->getFactory();
@@ -69,8 +67,8 @@ class L10nTest extends TestCase {
 		$fac = $this->getFactory();
 		$l = new L10N($fac, 'test', 'de', 'de_AT', $this->readLangJson('de'));
 
-		$this->assertEquals('1 Datei', (string) $l->n('%n file', '%n files', 1));
-		$this->assertEquals('2 Dateien', (string) $l->n('%n file', '%n files', 2));
+		$this->assertEquals('1 Datei', (string)$l->n('%n file', '%n files', 1));
+		$this->assertEquals('2 Dateien', (string)$l->n('%n file', '%n files', 2));
 	}
 
 	public function testRussianPluralTranslations() {
@@ -110,9 +108,9 @@ class L10nTest extends TestCase {
 		$fac = $this->getFactory();
 		$l = new L10N($fac, 'test', 'de', 'cs_CZ', $this->readLangJson('de'));
 
-		$this->assertEquals('1 Datei', (string) $l->n('%n file', '%n files', 1));
-		$this->assertEquals('2 Dateien', (string) $l->n('%n file', '%n files', 2));
-		$this->assertEquals('5 Dateien', (string) $l->n('%n file', '%n files', 5));
+		$this->assertEquals('1 Datei', (string)$l->n('%n file', '%n files', 1));
+		$this->assertEquals('2 Dateien', (string)$l->n('%n file', '%n files', 2));
+		$this->assertEquals('5 Dateien', (string)$l->n('%n file', '%n files', 5));
 	}
 
 	public function dataPlaceholders(): array {
@@ -136,20 +134,19 @@ class L10nTest extends TestCase {
 		$this->assertEquals($expected, $l->t($string, ['1', '2']));
 	}
 
-
 	public function localizationData() {
 		$formatDate = function ($value, $locale) {
-			return (string) Calendar::formatDate($value, 'long', $locale);
+			return (string)Calendar::formatDate($value, 'long', $locale);
 		};
-	
+
 		$formatDatetime = function ($value, $locale) {
-			return (string) Calendar::formatDatetime($value, 'long', $locale);
+			return (string)Calendar::formatDatetime($value, 'long', $locale);
 		};
-	
+
 		$formatTime = function ($value, $locale) {
-			return (string) Calendar::formatTime($value, 'long', $locale);
+			return (string)Calendar::formatTime($value, 'long', $locale);
 		};
-	
+
 		return [
 			// timestamp as string
 			[$formatDatetime, 'en', 'en_US', 'datetime', '1234567890'],
@@ -238,8 +235,6 @@ class L10nTest extends TestCase {
 		$l = new L10N($this->getFactory(), 'test', $lang, $locale, []);
 		$this->assertSame($expected, $l->l('jsdate', 'jsdate'));
 	}
-
-
 
 	/**
 	 * This work s only with registration

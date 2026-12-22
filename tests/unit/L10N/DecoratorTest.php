@@ -16,6 +16,7 @@ declare(strict_types=1);
  * activated in phpunit bootstrap.php.
  *
  */
+
 namespace OCA\NMCTheme\Test\L10N;
 
 use OCA\NMCTheme\Controller\L10NAppendController;
@@ -24,7 +25,6 @@ use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\L10N\IFactory;
-
 use PHPUnit\Framework\TestCase;
 
 class DecoratorTest extends TestCase {
@@ -42,13 +42,12 @@ class DecoratorTest extends TestCase {
 	/** @var string[] */
 	protected array $languages;
 
-
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->app = new \OCP\AppFramework\App("nmctheme");
+		$this->app = new \OCP\AppFramework\App('nmctheme');
 		$this->appMgr = $this->app->getContainer()->get(IAppManager::class);
-		$this->l10nPath = $this->appMgr->getAppPath("nmctheme") . '/l10n/';
+		$this->l10nPath = $this->appMgr->getAppPath('nmctheme') . '/l10n/';
 
 		$files = scandir($this->l10nPath);
 		$this->langFiles = array_values(array_filter($files, function ($filename) {
@@ -80,10 +79,9 @@ class DecoratorTest extends TestCase {
 		foreach ($this->langFiles as $filename) {
 			$json = json_decode(file_get_contents($this->l10nPath . '/' . $filename), true);
 			$lastErr = json_last_error();
-			$this->assertEquals(0, $lastErr, "json problem: " . $lastErr . "-" . json_last_error_msg());
+			$this->assertEquals(0, $lastErr, 'json problem: ' . $lastErr . '-' . json_last_error_msg());
 		}
 	}
-
 
 	/**
 	 * Iterate over all translations
@@ -108,6 +106,7 @@ class DecoratorTest extends TestCase {
 			$this->nmcFactory->getDecorated(),
 			$this->appMgr,
 			\OC::$SERVERROOT,
+			new \Psr\Log\NullLogger(),
 		);
 
 		foreach ($this->langFiles as $filename) {

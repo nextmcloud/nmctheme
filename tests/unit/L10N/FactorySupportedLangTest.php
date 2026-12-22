@@ -116,4 +116,26 @@ class FactorySupportedLangTest extends FactoryTestCase {
 			$factory->findLanguageFromLocale('lib', $locale),
 		);
 	}
+
+	public function testEnglishFallbackIsAlwaysAvailable(): void {
+		$factory = $this->createFactory(['de']);
+
+		$this->decorated
+			->method('findAvailableLanguages')
+			->with('example')
+			->willReturn(['en', 'de', 'en_GB', 'fr']);
+
+		$this->assertSame(
+			['en', 'de', 'en_GB'],
+			$factory->findAvailableLanguages('example'),
+		);
+
+		$this->assertSame(
+			'Monthly Status Report',
+			$factory->getTranslationsForApp(
+				'monthly_status_email',
+				'en',
+			)['Monthly Status Email'],
+		);
+	}
 }

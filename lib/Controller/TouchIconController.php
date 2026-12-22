@@ -1,50 +1,57 @@
 <?php
 
+declare(strict_types=1);
+
 namespace OCA\NMCTheme\Controller;
 
-use OC\IntegrityCheck\Helpers\FileAccessHelper;
 use OCA\NMCTheme\AppInfo\Application;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataDisplayResponse;
-use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 
+/**
+ * @psalm-api
+ */
 class TouchIconController extends Controller {
-	/** @var FileAccessHelper */
-	private $fileAccessHelper;
-
-	/** @var IAppManager */
-	private $appManager;
-
 	public function __construct(
 		IRequest $request,
-		FileAccessHelper $fileAccessHelper,
-		IAppManager $appManager,
+		private readonly IAppManager $appManager,
 	) {
 		parent::__construct(Application::APP_ID, $request);
-		$this->fileAccessHelper = $fileAccessHelper;
-		$this->appManager = $appManager;
 	}
 
 	/**
-	 * Return a 512x512 icon for touch devices
+	 * Return the MagentaCLOUD touch icon for all apps.
 	 *
-	 * @PublicPage
-	 * @NoCSRFRequired
-	 *
-	 * @param string $app ID of the app
-	 * @return DataDisplayResponse<Http::STATUS_OK, array{Content-Type: 'image/png'}>|FileDisplayResponse<Http::STATUS_OK, array{Content-Type: 'image/x-icon'|'image/png'}>|NotFoundResponse<Http::STATUS_NOT_FOUND, array{}>
-	 *
-	 * 200: Touch icon returned
-	 * 404: Touch icon not found
+	 * The app parameter is retained for route compatibility.
+	 * @psalm-suppress PossiblyUnusedParam
 	 */
-	public function getTouchIcon(string $app = 'core'): Response {
+	#[PublicPage]
+	#[NoCSRFRequired]
+	public function getTouchIcon(string $app = 'core'): DataDisplayResponse {
+		$iconPath = $this->appManager->getAppPath(Application::APP_ID)
+			. '/img/favicon-touch.png';
 
-		$touchIconPath = $this->appManager->getAppPath(Application::APP_ID) . "/img/";
-		$iconFile = $this->fileAccessHelper->file_get_contents($touchIconPath . 'favicon-touch.png');
-		$response = new DataDisplayResponse($iconFile, Http::STATUS_OK, ['Content-Type' => 'image/png']);
+		if (!is_file($iconPath) || !is_readable($iconPath)) {
+			return new DataDisplayResponse('', Http::STATUS_NOT_FOUND);
+		}
+
+		$icon = file_get_contents($iconPath);
+
+		if ($icon === false) {
+			return new DataDisplayResponse('', Http::STATUS_NOT_FOUND);
+		}
+
+		$response = new DataDisplayResponse(
+			$icon,
+			Http::STATUS_OK,
+			['Content-Type' => 'image/png'],
+		);
+
 		$response->cacheFor(86400);
 
 		return $response;
