@@ -1,0 +1,35 @@
+# Development sources
+/src/
+/tests/
+/coverage/
+
+# JavaScript development configuration
+/.nvmrc
+/.npmrc
+/node_modules/
+/package.json
+/package-lock.json
+/vite.config.mjs
+/vitest.config.mjs
+/eslint.config.mjs
+/stylelint.config.mjs
+/tsconfig.json
+
+# PHP development configuration
+/phpunit.xml.dist
+/psalm.xml
+/.php-cs-fixer.dist.php
+/.php-cs-fixer.cache
+/.phpunit.result.cache
+
+# Sass sources and source maps
+/css/**/*.scss
+/css/**/*.map
+/js/**/*.map
+
+# Git and development metadata
+/.git/
+/.github/
+/.gitignore
+/.gitattributes
+/.nextcloudignore

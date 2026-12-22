@@ -13,4 +13,10 @@ export default createAppConfig({
 	nmcheader: 'src/nmcheader.ts',
 	nmclogo: 'src/nmclogo.ts',
 	nmcfiles: 'src/nmcfiles.ts',
+}, {
+	config: ({ mode }) => ({
+		build: {
+			sourcemap: mode === 'development',
+		},
+	}),
 })

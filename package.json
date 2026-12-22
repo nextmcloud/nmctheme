@@ -43,7 +43,7 @@
         "lint:fix": "eslint src tests/js --fix",
         "stylelint": "stylelint \"css/**/*.scss\" \"src/**/*.vue\"",
         "stylelint:fix": "stylelint \"css/**/*.scss\" \"src/**/*.vue\" --fix",
-        "sass": "sass --style compressed --load-path css css/",
+        "sass": "sass --style compressed --no-source-map --load-path css css/",
         "sass:watch": "sass --watch --load-path css css/",
         "sass:icons": "node src/icons.mjs",
         "postinstall": "node src/fix-ods-tokens.mjs",

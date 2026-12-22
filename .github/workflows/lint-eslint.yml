@@ -48,3 +48,6 @@ jobs:
 
       - name: Run ESLint
         run: npm run lint
+
+      - name: Run Stylelint
+        run: npm run stylelint -- --max-warnings 6
