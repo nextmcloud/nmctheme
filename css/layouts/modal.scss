@@ -7,8 +7,8 @@
  * Note: Take care of Telekom branding restrictions!
  */
 
-@import '../_mixins.scss';
-@import '../_variables.scss';
+@use '../mixins.scss';
+@use '../variables.scss';
 
 /**
  * Viewport tiers set by src/js/viewportmetrics.js, reclaiming the modal's fixed chrome as
@@ -227,24 +227,24 @@ html[data-nmc-viewport="minimal"] {
         .modal-wrapper--large > .modal-container {
             width: 650px;
 
-            @media screen and (max-width: $breakpoint-mobile-medium) {
+            @media screen and (max-width: variables.$breakpoint-mobile-medium) {
                 width: 90vw;
                 max-width: 600px;
             }
 
-            @media screen and (max-width: $breakpoint-mobile-small) {
+            @media screen and (max-width: variables.$breakpoint-mobile-small) {
                 width: 95vw;
                 max-width: none;
             }
         }
 
         .modal-container {
-            @media screen and (max-width: $breakpoint-mobile-small) {
+            @media screen and (max-width: variables.$breakpoint-mobile-small) {
                 margin: var(--nmc-modal-margin);
             }
 
             .dialog__name {
-                @media screen and (max-width: $breakpoint-mobile-small) {
+                @media screen and (max-width: variables.$breakpoint-mobile-small) {
                     font-size: 1.25rem;
                     padding: 1rem 1rem 0.5rem;
                 }
@@ -326,11 +326,11 @@ html[data-nmc-viewport="minimal"] {
     }
 
     #picker-filestable {
-        @include darkmode-modal;
+        @include mixins.darkmode-modal;
 
         .column {
             &-name, &-size, &-mtime {
-                @include darkmode-modal;
+                @include mixins.darkmode-modal;
             }
         }
 

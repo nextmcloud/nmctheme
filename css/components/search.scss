@@ -1,5 +1,5 @@
-@import '../_variables.scss';
-@import '../_mixins.scss';
+@use '../variables.scss';
+@use '../mixins.scss';
 
 // styling for search popover from header
 .header-right {
@@ -169,7 +169,7 @@ html[data-nmc-viewport="minimal"] {
         max-width: 100%;
         opacity: 1;
 
-        @media screen and (max-width: $breakpoint-mobile-small) {
+        @media screen and (max-width: variables.$breakpoint-mobile-small) {
             height: 200px;
             width: 258px;
         }
@@ -204,7 +204,7 @@ html[data-nmc-viewport="minimal"] {
     font-size: var(--default-font-size);
     text-align: center;
 
-    @media screen and (max-width: $breakpoint-mobile-small) {
+    @media screen and (max-width: variables.$breakpoint-mobile-small) {
         padding-block-start: calc(200px + 1rem);
         background-size: auto 200px;
     }

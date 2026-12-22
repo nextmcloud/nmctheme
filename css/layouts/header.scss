@@ -10,7 +10,7 @@
  * Note: Take care of Telekom branding restrictions!
  */
 
-@import '../variables';
+@use '../variables.scss';
 
 header {
 	--shadow: 0px 2px 9px rgba(0, 0, 0, 0.15);
@@ -38,7 +38,7 @@ header {
 	position: fixed;
 	width: 100%;
 
-	@media screen and (max-width: $breakpoint-mobile-small) {
+	@media screen and (max-width: variables.$breakpoint-mobile-small) {
 		border-radius: 0;
 		margin: 0;
 		width: 100%;
@@ -91,7 +91,7 @@ header {
 			flex-wrap: wrap;
 			margin-inline: 4rem 0;
 
-			@media screen and (max-width: $breakpoint-mobile) {
+			@media screen and (max-width: variables.$breakpoint-mobile) {
 				margin-inline: 1rem 0;
 			}
 
@@ -155,7 +155,7 @@ header {
 	}
 
 	// hide logo and application name in mobile view - show logolayer instead
-	@media screen and (max-width: $breakpoint-mobile) {
+	@media screen and (max-width: variables.$breakpoint-mobile) {
 
 		#nextcloud {
 			display: none;
@@ -313,7 +313,7 @@ header {
 						}
 					}
 
-					@media screen and (max-width: $breakpoint-mobile) {
+					@media screen and (max-width: variables.$breakpoint-mobile) {
 						padding-right: 0;
 
 						.button-vue__label, .button-vue__text {
@@ -409,7 +409,7 @@ header {
 					}
 				}
 
-				@media screen and (max-width: $breakpoint-mobile) {
+				@media screen and (max-width: variables.$breakpoint-mobile) {
 					padding-right: 0;
 
 					.button-vue__label, .button-vue__text {
@@ -436,7 +436,7 @@ header {
 
 		// Custom styling for the 'User' button
 		#user-menu {
-			@media screen and (max-width: $breakpoint-mobile) {
+			@media screen and (max-width: variables.$breakpoint-mobile) {
 				margin-right: 0.25rem;
 			}
 
@@ -482,7 +482,7 @@ header {
 			padding: 0;
 		}
 
-		@media screen and (max-width: $breakpoint-mobile) {
+		@media screen and (max-width: variables.$breakpoint-mobile) {
 			&::before {
 				content: "";
 				display: none;
@@ -530,7 +530,7 @@ header {
 		.header-start .app-menu:not(.nmc-app-menu) {
 			display: none;
 
-			@media screen and (max-width: $breakpoint-mobile-medium) {
+			@media screen and (max-width: variables.$breakpoint-mobile-medium) {
 				display: flex;
 			}
 
@@ -561,7 +561,7 @@ header {
 				position: relative;
 			}
 
-			@media screen and (max-width: $breakpoint-mobile-medium) {
+			@media screen and (max-width: variables.$breakpoint-mobile-medium) {
 				display: none !important;
 			}
 		}
@@ -618,7 +618,7 @@ header {
 				font-size: 12px;
 				opacity: 1;
 
-				@media screen and (max-width: $breakpoint-mobile) {
+				@media screen and (max-width: variables.$breakpoint-mobile) {
 					display: none;
 				}
 			}

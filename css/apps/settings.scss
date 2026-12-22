@@ -1,5 +1,5 @@
-@import '../_mixins.scss';
-@import '../variables';
+@use '../mixins.scss';
+@use '../variables.scss';
 
 @mixin magenta-icon {
 	filter: brightness(0) saturate(100%) invert(13%) sepia(85%) saturate(6096%) hue-rotate(321deg) brightness(75%) contrast(104%);
@@ -10,7 +10,7 @@
 	display: flex;
 	padding: 3rem 3rem 0;
 
-	@media screen and (max-width: $breakpoint-mobile) {
+	@media screen and (max-width: variables.$breakpoint-mobile) {
 		padding: 3rem 1.5rem 0;
 	}
 
@@ -67,7 +67,7 @@
 				border: 1px solid var(--color-border);
 				border-radius: var(-border-radius);
 
-				@media screen and (max-width: $breakpoint-mobile) {
+				@media screen and (max-width: variables.$breakpoint-mobile) {
 					width: 100%;
 				}
 
@@ -98,7 +98,7 @@
 				margin-bottom: 0;
 			}
 
-			@media screen and (max-width: $breakpoint-mobile) {
+			@media screen and (max-width: variables.$breakpoint-mobile) {
 
 				&.name-box {
 					flex-direction: column;
@@ -132,7 +132,7 @@
 				.webdav-row {
 					position: relative;
 
-					@media screen and (max-width: $breakpoint-mobile) {
+					@media screen and (max-width: variables.$breakpoint-mobile) {
 						button {
 							position: absolute;
 							right: 0;
@@ -168,7 +168,7 @@
 						margin-top: 1rem;
 						position: relative;
 
-						@media screen and (max-width: $breakpoint-mobile) {
+						@media screen and (max-width: variables.$breakpoint-mobile) {
 							display: block;
 						}
 
@@ -180,7 +180,7 @@
 							background: none;
 							border: 0;
 
-							@media screen and (max-width: $breakpoint-mobile) {
+							@media screen and (max-width: variables.$breakpoint-mobile) {
 								position: absolute;
 								right: 0;
 								top: 1.5rem;
@@ -196,7 +196,7 @@
 							.row-right {
 								width: 438px;
 
-								@media screen and (max-width: $breakpoint-mobile) {
+								@media screen and (max-width: variables.$breakpoint-mobile) {
 									width: 100%;
 
 									button {
@@ -219,7 +219,7 @@
 					.spacing {
 						padding-top: 0;
 
-						@media screen and (max-width: $breakpoint-mobile) {
+						@media screen and (max-width: variables.$breakpoint-mobile) {
 							display: block;
 						}
 					}
@@ -316,7 +316,7 @@
 					height: 20px;
 					margin: 0 6px 0 12px;
 					width: 20px;
-					@include color-icon-red;
+					@include mixins.color-icon-red;
 
 					svg {
 						display: none;
@@ -534,7 +534,7 @@
 					flex-basis: calc(18px * var(--ratio));
 					height: calc(12px * var(--ratio));
 
-					@media screen and (max-width: $breakpoint-mobile-medium) {
+					@media screen and (max-width: variables.$breakpoint-mobile-medium) {
 						flex-basis: calc(12px * var(--ratio));
 					}
 				}
@@ -657,7 +657,7 @@
 			border: none;
 			width: 100%;
 
-			@media screen and (max-width: $breakpoint-mobile) {
+			@media screen and (max-width: variables.$breakpoint-mobile) {
 				padding-inline: 1.5rem;
 			}
 
@@ -709,7 +709,7 @@ body .icon-auto-login-dark {
 #app-content {
 	.section {
 		input[type='button'] {
-			@include primary-button;
+			@include mixins.primary-button;
 		}
 
 		.add-slide a.button {
@@ -722,7 +722,7 @@ body .icon-auto-login-dark {
 			width: 24px;
 	
 			span.icon-add {
-				@include magenta-icon;
+				@include mixins.magenta-icon;
 				background-size: 16px 16px;
 				opacity: 1;
 			}
@@ -730,7 +730,7 @@ body .icon-auto-login-dark {
 
 		.uploadButton > .image-label {
 			#uploadimage {
-					@include primary-button;
+					@include mixins.primary-button;
 					background-image: var(--icon-upload-white);
 				}
 			.icon-delete {
@@ -744,7 +744,7 @@ body .icon-auto-login-dark {
 
 	.section.section-deutsch,
 	.section.section-english {
-		@media only screen and (max-width: $breakpoint-mobile) {
+		@media only screen and (max-width: variables.$breakpoint-mobile) {
 			width: 100vw;
 
 			input,

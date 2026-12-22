@@ -1,5 +1,5 @@
-@import '../_mixins.scss';
-@import '../variables';
+@use '../mixins.scss';
+@use '../variables.scss';
 
 #content-vue .breadcrumb {
 	margin-inline: 1rem;
@@ -7,7 +7,7 @@
 	nav {
 		height: 44px;
 		margin: 0px 10px;
-		@media (min-width: $breakpoint-mobile-medium) and (max-width: $breakpoint-mobile) { 
+		@media (min-width: variables.$breakpoint-mobile-medium) and (max-width: variables.$breakpoint-mobile) {
 			nav {
 				flex-shrink: 0;
 			}

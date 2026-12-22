@@ -1,11 +1,11 @@
-@import '../_mixins.scss';
-@import '../variables';
+@use '../mixins.scss';
+@use '../variables.scss';
 
 .app-files_sharing #app-content {
     #drop-uploaded-files {
         width: 448px;
 
-        @media screen and (max-width: $breakpoint-mobile-small) {
+        @media screen and (max-width: variables.$breakpoint-mobile-small) {
             max-width: 180px;
         }
     }
@@ -28,7 +28,7 @@
         }
 
         a.button {
-            @include primary-button;
+            @include mixins.primary-button;
 
             &.icon-upload {
                 opacity: 1;

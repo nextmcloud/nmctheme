@@ -1,11 +1,11 @@
-@import '../_mixins.scss';
-@import '../variables';
+@use '../mixins.scss';
+@use '../variables.scss';
 
 :root {
 	--internal-padding: 0;
 }
 
-@media screen and (max-width: $breakpoint-mobile) {
+@media screen and (max-width: variables.$breakpoint-mobile) {
 	:root {
 		--internal-padding: 8px;
 	}

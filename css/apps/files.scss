@@ -1,5 +1,5 @@
-@import '../_mixins.scss';
-@import '../variables';
+@use '../mixins.scss';
+@use '../variables.scss';
 
 $files-empty-illustrations: (
 	files: mouse,
@@ -473,7 +473,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 	z-index: 1801;
 }
 
-@media screen and (max-width: $breakpoint-mobile-small) {
+@media screen and (max-width: variables.$breakpoint-mobile-small) {
 	#content-vue:has([data-cy-files-navigation] .app-navigation-toggle[aria-expanded="true"]) {
 		z-index: 1801;
 	}
@@ -812,7 +812,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 				position: relative;
 
 				// Responsive adjustment for chips
-				@media screen and (max-width: $breakpoint-mobile-small) {
+				@media screen and (max-width: variables.$breakpoint-mobile-small) {
 					max-height: 3rem;
     				overflow-y: auto;
 				}
@@ -1488,7 +1488,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 										.button-vue__icon {
 											background-image: var(--icon-restore-dark);
-											@include magenta-icon;
+											@include mixins.magenta-icon;
 										}
 									}
 
@@ -1496,7 +1496,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 										.button-vue__icon {
 											background-image: var(--icon-check-dark);
-											@include magenta-icon;
+											@include mixins.magenta-icon;
 										}
 									}
 
@@ -1504,7 +1504,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 										.button-vue__icon {
 											background-image: var(--icon-close-dark);
-											@include macaw-icon;
+											@include mixins.macaw-icon;
 										}
 
 										.button-vue__text {
@@ -1520,7 +1520,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 										}
 
 										&.button-vue--icon-and-text .button-vue__icon {
-											@include magenta-icon;
+											@include mixins.magenta-icon;
 										}
 
 										.button-vue__text {
@@ -1746,7 +1746,7 @@ body.nmc-pendingshares-view {
 		display: none;
 	}
 
-	@media screen and (min-width: $breakpoint-mobile) {
+	@media screen and (min-width: variables.$breakpoint-mobile) {
 		.action-items > div.action-item {
 			display: none;
 		}

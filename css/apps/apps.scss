@@ -1,4 +1,4 @@
-@import '../variables';
+@use '../variables.scss';
 
 :root {
 	--body-container-margin: calc(var(--default-grid-baseline) * 2);
@@ -26,7 +26,7 @@
 	height: var(--body-height);
 	width: 100%;
 
-	@media screen and (max-width: $breakpoint-mobile-small) {
+	@media screen and (max-width: variables.$breakpoint-mobile-small) {
 		margin: 73px 0 0;
 		width: 100%;
 	}
