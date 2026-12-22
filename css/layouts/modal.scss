@@ -301,29 +301,6 @@ html[data-nmc-viewport="minimal"] {
 #oc-dialog-filepicker-content {
     background-color: var(--color-main-background);
 
-    .actions.creatable {
-        background: unset;
-        border: unset;
-        inset-inline-start: 0;
-        top: 0;
-
-        .icon.icon-add.button.button-add {
-            background-color: unset;
-            border-color: var(--color-primary);
-            height: 24px;
-            opacity: 1;
-            width: 24px;
-            filter: var(--nmc-color-icon)
-        }
-
-        input[type=text]+.icon-confirm,
-        input[type=password]+.icon-confirm,
-        input[type=email]+.icon-confirm {
-            border: unset;
-            margin-inline-start: -40px !important;
-            margin-top: 6px;
-        }
-    }
 
     #picker-filestable {
         @include mixins.darkmode-modal;
