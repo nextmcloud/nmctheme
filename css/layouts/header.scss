@@ -161,13 +161,6 @@ header {
 			display: none;
 		}
 
-		#header-left,
-		.header-left {
-			flex: unset;
-			flex-shrink: 1;
-			justify-content: flex-end;
-			order: 3;
-		}
 
 		#header-end,
 		.header-end {
@@ -190,9 +183,6 @@ header {
 		border: none;
 	}
 
-	.header-menu__caret {
-        display: none;
-	}
 
 	.header-end {
 
@@ -448,9 +438,6 @@ header {
 				}
 			}
 
-			.user-menu__avatar {
-				display: none;
-			}
 
 			//adapted functional menu styles to user menu for uniformity
 			.header-menu__content {

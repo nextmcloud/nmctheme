@@ -19,11 +19,7 @@
 				overflow: visible;
 				text-overflow: unset;
 
-				.sidebar__subname {
-					flex-wrap: wrap;
-				}
 
-				.sidebar__subname-separator:not(:has(~ .sidebar__subname-separator)), 
 				span:has(+ .user-bubble__wrapper),
 				.user-bubble__wrapper {
 					display: none;
@@ -95,18 +91,6 @@
 			}
 		}
 
-		&__maintitle-container {
-			min-height: auto;
-		}
-		&__maintitle {
-			font-size: var(--default-font-size);
-			min-height: auto;
-			line-height: 22px;
-		}
-		&__subtitle {
-			font-size: 14px;
-			opacity: 1;
-		}
 	}
 
 	.app-sidebar-header--compact {
@@ -149,7 +133,7 @@
 		}
 	}
 
-	.sharing-entry__avatar, .button-vue {
+	.button-vue {
 
 		&__icon {
 
