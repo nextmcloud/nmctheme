@@ -198,14 +198,14 @@
 
 		@media only screen and (max-width: 1280px) {
 			&__icon {
-				margin-left: 0 !important;
+				margin-inline-start: 0 !important;
 			}
 		}
 	}
 
 	// '...' button in internal shares list
 	.sharing-entry__action {
-		margin-left: auto;
+		margin-inline-start: auto;
 		&:hover {
 			svg {
 				color: var(--color-primary);

@@ -12,7 +12,7 @@
 }
 
 #content-vue .app-navigation {
-	border-right: 1px solid var(--color-border) !important;
+	border-inline-end: 1px solid var(--color-border) !important;
 
 	.app-navigation__search {
 		display: none;
@@ -213,7 +213,7 @@
 			}
 
 			.app-navigation-entry {
-				padding-left: 0px;
+				padding-inline-start: 0px;
 			}
 
 			// hide every subentry except 'Shared with you' and 'Shared with others'
@@ -239,7 +239,7 @@
 			li {
 				.app-navigation-entry__name {
 					color: var(--nmc-color-strong) !important;
-					margin-left: 48px;
+					margin-inline-start: 48px;
 				}
 			}
 		}

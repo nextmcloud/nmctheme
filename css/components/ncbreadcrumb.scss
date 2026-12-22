@@ -73,7 +73,7 @@
 					display: flex;
 					align-items: center;
 					justify-content: center;
-					margin-right: 4px;
+					margin-inline-end: 4px;
 					width: 16px;
 					height: 24px;
 					svg {
@@ -118,7 +118,7 @@
 
 #content-vue .breadcrumb {
 	.breadcrumb__actions {
-		margin-left: auto;
+		margin-inline-start: auto;
 
 		// hide Share button
 		button.files-list__header-share-button {
@@ -168,7 +168,7 @@
 
 				.button-vue__text {
 					color:  var(--nmc-color-text-and-icon-white);
-					padding-right: 1rem;
+					padding-inline-end: 1rem;
 				}
 
 				@media only screen and (max-width: 511px) {

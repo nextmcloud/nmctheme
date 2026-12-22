@@ -126,7 +126,7 @@
     .FIE_topbar-buttons-wrapper {
 
         .FIE_tabs_toggle_btn {
-            margin-right: 1rem !important;
+            margin-inline-end: 1rem !important;
         }
 
         .FIE_topbar-save-button  {
@@ -136,7 +136,7 @@
             border-radius: var(--border-radius-pill);
             font: var(--default-font-style-bold);
             line-height: 1.125rem;
-            margin-left: 1rem;
+            margin-inline-start: 1rem;
             min-height: var(--default-clickable-area);
             min-width: var(--default-clickable-area);
             padding-left: 1.25rem;
@@ -217,7 +217,7 @@
 
 			.table-settings {
 				z-index: 3;
-				padding-left: 3px;
+				padding-inline-start: 3px;
 				position: absolute;
 				top: .25rem;
 				opacity: 1;

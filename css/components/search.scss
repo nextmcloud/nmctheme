@@ -39,7 +39,7 @@
         border-radius: var(--border-radius-container);
         padding-top: 1.5rem;
         padding-bottom: 1.5rem;
-        padding-left: 1rem;
+        padding-inline-start: 1rem;
     }
 
     & .unified-search__form-reset.icon-close {
@@ -78,7 +78,7 @@
     }
 
     .dialog__name {
-        margin-left: 5px;
+        margin-inline-start: 5px;
         margin-bottom: 1rem !important;
     }
 
@@ -214,7 +214,7 @@ html[data-nmc-viewport="minimal"] {
 @mixin nmc-search-filters {
     .unified-search-modal__filters {
         gap: 0;
-        padding-left: 4px;
+        padding-inline-start: 4px;
         padding-top: 8px;
 
         // Hide people and places filter
@@ -242,7 +242,7 @@ html[data-nmc-viewport="minimal"] {
                 align-items: center;
                 box-sizing: border-box;
                 margin-top: 0;
-                margin-left: 5px;
+                margin-inline-start: 5px;
 
                 &:hover {
                     background-color: var(--nmc-ods-blue-hover);
@@ -276,7 +276,7 @@ html[data-nmc-viewport="minimal"] {
                         display: inline-block;
                         width: 6px;
                         height: 6px;
-                        border-left: 1.5px solid var(--nmc-color-text-and-icon-black);
+                        border-inline-start: 1.5px solid var(--nmc-color-text-and-icon-black);
                         border-bottom: 1.5px solid var(--nmc-color-text-and-icon-black);
                         transform: rotate(-45deg);
                         margin-top: -2px;
@@ -441,7 +441,7 @@ html[data-nmc-viewport="minimal"] {
                 button {
                     background-color: var(--nmc-ods-blue-primary);
                     color: var(--nmc-color-text-and-icon-black);
-                    margin-left: 6px;
+                    margin-inline-start: 6px;
 
                     &:hover {
                         background-color: var(--colours-shades-accent-shades-accent-subtle);

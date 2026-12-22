@@ -45,7 +45,7 @@
 }
 
 #openSharing_button {
-    padding-left: 0.5rem;
+    padding-inline-start: 0.5rem;
 
     .material-design-icon.share-circle-icon {
         background-image: var(--original-icon-shared-dark);
@@ -97,7 +97,7 @@
         width: 2rem;
         height: 2rem;
         padding: 0;
-        margin-left: -0.25rem;
+        margin-inline-start: -0.25rem;
         
         svg {
             display: none;

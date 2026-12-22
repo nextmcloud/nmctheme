@@ -320,7 +320,7 @@ html[data-nmc-viewport="minimal"] {
         input[type=password]+.icon-confirm,
         input[type=email]+.icon-confirm {
             border: unset;
-            margin-left: -40px !important;
+            margin-inline-start: -40px !important;
             margin-top: 6px;
         }
     }

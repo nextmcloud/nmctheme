@@ -26,7 +26,7 @@
 
     #header {
         .header-right {
-            padding-right: 24px;
+            padding-inline-end: 24px;
             #header-actions-toggle {
                 display: none;
             }
@@ -218,7 +218,7 @@
 		line-height: 1.5rem;
 		margin-bottom: 1.5rem;
 		min-height: unset;
-		text-align: left;
+		text-align: start;
 	}
 
 	.file-picker {
@@ -239,7 +239,7 @@
 			overflow: visible;
 			.input-field {
 				&__input {
-					padding-left: 2.5rem;
+					padding-inline-start: 2.5rem;
 				}
 				&__icon--leading {
 					bottom: 8px;
@@ -344,7 +344,7 @@
 						flex-direction: row;
 					}
 					span.button-vue__text {
-						padding-right: 8px;
+						padding-inline-end: 8px;
 					}
 				}
 			}
@@ -381,7 +381,7 @@
 							line-height: 44px;
 
 							&.file-picker__file-name {
-								padding-left: .5rem;
+								padding-inline-start: .5rem;
 								overflow: hidden;
 								text-overflow: ellipsis;
 							}
@@ -396,17 +396,17 @@
 				}
 
 				&.row-size {
-					text-align: right;
+					text-align: end;
 					padding-inline: 0 14px;
 				}
 
 				&.row-modified {
-					text-align: right;
+					text-align: end;
 					padding-inline: 14px 0;
 
 					span {
 						cursor: pointer;
-    					padding-right: 8px;
+                        padding-inline-end: 8px;
 					}
 				}
 			}

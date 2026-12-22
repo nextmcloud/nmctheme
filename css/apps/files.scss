@@ -25,7 +25,7 @@ $files-empty-illustrations: (
 @mixin header-menu-files {
 	button {
 		border: none;
-		padding-right: 0;
+		padding-inline-end: 0;
 		height: 40px;
 		min-height: 40px;
 		margin-top: 0;
@@ -34,7 +34,7 @@ $files-empty-illustrations: (
 		.button-vue__wrapper {
 
 			.button-vue__text {
-				padding-right: 1rem;
+				padding-inline-end: 1rem;
 				margin: 0;
 			}
 
@@ -55,7 +55,7 @@ $files-empty-illustrations: (
 		}
 
 		&.action-item__menutoggle {
-			padding-right: 1rem;
+			padding-inline-end: 1rem;
 		}
 
 		&.files-list__row-actions-batch-favorite {
@@ -169,7 +169,7 @@ $files-empty-illustrations: (
 		}
 
 		.button-vue__icon .files-list__column-sort-button-icon {
-			margin-right: 4px;
+			margin-inline-end: 4px;
 			opacity: 1;
 		}
 	}
@@ -237,7 +237,7 @@ $files-empty-illustrations: (
 .app-files #app-content {
 
 	&>.viewcontainer {
-		padding-left: 8px;
+		padding-inline-start: 8px;
 	}
 
 	#app-navigation-toggle {
@@ -364,14 +364,14 @@ table.files-filestable {
 
 				input,
 				.input-field__main-wrapper .input-field__input {
-					padding-left: 2.5rem;
+					padding-inline-start: 2.5rem;
 				}
 			}
 
 			.modal-wrapper--small {
 				input, 
 				.input-field__input.input-field__input--error {
-					padding-left: 2.5rem;
+					padding-inline-start: 2.5rem;
 				}
 
 				p {
@@ -510,7 +510,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 		// NC33 renders "New" as a direct header child; push it to the right.
 		> div:has(> .files-list__header-upload-button) {
 			order: 2;
-			margin-left: auto;
+			margin-inline-start: auto;
 		}
 
 		> div:empty {
@@ -604,7 +604,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 				.button-vue__text {
 					color: var(--nmc-color-text-and-icon-white);
-					padding-right: 1rem;
+					padding-inline-end: 1rem;
 				}
 			}
 		}
@@ -620,7 +620,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 		.upload-picker__progress {
 			width: clamp(140px, 24vw, 300px);
 			max-width: min(320px, calc(100vw - 12rem));
-			margin-right: 20px;
+			margin-inline-end: 20px;
 		}
 		
 		.files-list__breadcrumbs--with-progress {
@@ -666,7 +666,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 				width: 150px !important;
 
 				button.files-list__column-sort-button {
-					padding-left: 4px;
+					padding-inline-start: 4px;
 				}
 			}
 		}
@@ -735,10 +735,10 @@ form.upload-picker.files-list__header-upload-button--narrow {
 					display: inline-block;
 					width: 6px;
 					height: 6px;
-					border-left: 1.5px solid var(--nmc-color-text-and-icon-black);
+					border-inline-start: 1.5px solid var(--nmc-color-text-and-icon-black);
 					border-bottom: 1.5px solid var(--nmc-color-text-and-icon-black);
 					transform: rotate(-45deg);
-					margin-left: 8px;
+					margin-inline-start: 8px;
 					margin-bottom: 2px;
 					transition: transform 0.2s ease;
 				}
@@ -877,10 +877,10 @@ form.upload-picker.files-list__header-upload-button--narrow {
 					display: inline-block;
 					width: 6px;
 					height: 6px;
-					border-left: 1.5px solid var(--nmc-color-text-and-icon-black);
+					border-inline-start: 1.5px solid var(--nmc-color-text-and-icon-black);
 					border-bottom: 1.5px solid var(--nmc-color-text-and-icon-black);
 					transform: rotate(-45deg);
-					margin-left: 8px;
+					margin-inline-start: 8px;
 					margin-bottom: 2px;
 					transition: transform 0.2s ease;
 				}
@@ -900,7 +900,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 			border-radius: 8px;
 			border: none;
 			height: 28px;
-			padding-left: 8px;
+			padding-inline-start: 8px;
 
 			&:hover {
 				background-color: var(--nmc-ods-blue-hover);
@@ -1198,7 +1198,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 					&row-trashbin-files_trashbin--original-location,
 					&row-trashbin-files_trashbin--deleted {
 						min-width: 140px;
-						text-align: right;
+						text-align: end;
 
 						.files-list__column-sort-button {
 							padding: 0;
@@ -1210,7 +1210,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 					
 					&row-mime {
 						min-width: 140px;
-						text-align: left;
+						text-align: start;
 
 						.files-list__column-sort-button {
 							padding: 0;
@@ -1424,7 +1424,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 						&.files-list__row-trashbin-files_trashbin--deleted,
 						&.column-last {
 							min-width: 140px;
-							text-align: right;
+							text-align: end;
 
 							span {
 								color: var(--color-main-text);
@@ -1914,7 +1914,7 @@ body.nmc-public-nodownload {
 				@include header-menu-files();
 
 				.action-item--single {
-					padding-left: 0;
+					padding-inline-start: 0;
 				}
 			}
 		}

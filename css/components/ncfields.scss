@@ -108,11 +108,11 @@
         }
 
         &--leading-icon {
-            padding-left: 38px;
+            padding-inline-start: 38px;
         }
 
         &--trailing-icon {
-            padding-right: 38px;
+            padding-inline-end: 38px;
         }
 
         &:not(:focus,&--label-outside)::placeholder {

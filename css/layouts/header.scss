@@ -314,7 +314,7 @@ header {
 					}
 
 					@media screen and (max-width: variables.$breakpoint-mobile) {
-						padding-right: 0;
+						padding-inline-end: 0;
 
 						.button-vue__label, .button-vue__text {
 							display: unset;
@@ -410,7 +410,7 @@ header {
 				}
 
 				@media screen and (max-width: variables.$breakpoint-mobile) {
-					padding-right: 0;
+					padding-inline-end: 0;
 
 					.button-vue__label, .button-vue__text {
 						display: none;
@@ -437,7 +437,7 @@ header {
 		// Custom styling for the 'User' button
 		#user-menu {
 			@media screen and (max-width: variables.$breakpoint-mobile) {
-				margin-right: 0.25rem;
+				margin-inline-end: 0.25rem;
 			}
 
 			button.header-menu__trigger {
@@ -477,7 +477,7 @@ header {
 			font-size: var(--font-size-app-name);
 			font-weight: bold;
 			justify-content: flex-end;
-			margin-right: 2rem;
+			margin-inline-end: 2rem;
 			overflow: unset;
 			padding: 0;
 		}

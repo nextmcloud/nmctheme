@@ -341,7 +341,7 @@
 						}
 
 						button.action-button {
-							padding-left: 0px;
+							padding-inline-start: 0px;
 							font-weight: normal;
 							border-radius: var(--border-radius);
 
@@ -639,7 +639,7 @@
 					padding-bottom: 0;
 
 					.action-input__form {
-						padding-right: 0;
+						padding-inline-end: 0;
 					}
 
 					label {

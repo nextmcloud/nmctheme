@@ -9,7 +9,7 @@
 			// visuals for navigation entries
 			.app-menu-entry {
 				height: 74px;
-				margin-right: 2rem;
+				margin-inline-end: 2rem;
 				width: auto;
 
 				&::before {
@@ -91,7 +91,7 @@
 		// mobile menu button
 		.app-menu-more {
 			// increase distance of menu button to screen edge
-			margin-right: 1rem;
+			margin-inline-end: 1rem;
 
 			.button-vue--vue-tertiary {
 				opacity: 1;

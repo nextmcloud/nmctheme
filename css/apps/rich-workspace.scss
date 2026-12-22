@@ -37,7 +37,7 @@
 					}
 
 					&.action-menu-redo, &.action-menu-redo, &.action-menu-headings {
-						margin-right: 1rem;
+						margin-inline-end: 1rem;
 					}
 
 					&.button-vue--vue-primary {
@@ -189,7 +189,7 @@
 
 			.save-status {
 				justify-content: flex-end;
-				margin-right: 6px;
+				margin-inline-end: 6px;
 				top: 0;
 
 				&:hover:not(:disabled) {

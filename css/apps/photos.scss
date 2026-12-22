@@ -32,7 +32,7 @@
 				display: flex;
 				width: 100%;    
 				margin-top: 0;
-    			margin-left: -3.5rem;
+                margin-inline-start: -3.5rem;
 				justify-content: flex-end;
 
 				.icon-minus {
@@ -79,7 +79,7 @@
 						min-height: 2rem;
 						width: 2rem;
 						min-width: 2rem;
-						margin-left: -0.5rem;
+						margin-inline-start: -0.5rem;
 					}
 					
 					&__text {
@@ -125,7 +125,7 @@
 						}
 
 						&.dots-horizontal-icon {
-							margin-left: 0.5rem;
+							margin-inline-start: 0.5rem;
 							filter: brightness(0) saturate(100%);
 
 							svg {
@@ -191,7 +191,7 @@
 			&__content-right {
 
 				.upload-picker {
-					margin-right: 1rem;
+					margin-inline-end: 1rem;
 				}
 
 				// disable Share button for Albums incl. for empty Albums (not supported by Firefox)
@@ -332,7 +332,7 @@
 
 					.button-vue__text {
 						padding: 0;
-						padding-right: 0.5rem;
+						padding-inline-end: 0.5rem;
 						font-weight: bold;
 						margin-bottom: 1px;
 						white-space: nowrap;
@@ -369,7 +369,7 @@
 			&__content-buttons {
 
 				button {
-					padding-right: 0;
+					padding-inline-end: 0;
 					width: 2.25rem !important;
 				}
 			}
@@ -840,7 +840,7 @@
 					background-repeat: no-repeat;
 					height: 100%;
 					width: 100%;
-					margin-left: -0.75rem;
+					margin-inline-start: -0.75rem;
 
 					svg {
 						display: none;
@@ -1136,7 +1136,7 @@
 			margin-bottom: 1.5rem;
 			margin-top: 0;
 			min-height: unset;
-			text-align: left;
+			text-align: start;
 		}
 
 		.album-form,
@@ -1202,7 +1202,7 @@
 					.list-item {
 						border-radius: var(--border-radius-large);
 						padding: 0.5rem !important;
-						margin-left: 0;
+						margin-inline-start: 0;
 						transition: none;
 
 						&:hover {
@@ -1224,7 +1224,7 @@
 				}
 
 				.button-vue__icon {
-					margin-left: -1rem;
+					margin-inline-start: -1rem;
 				}
 			}
 		}
@@ -1356,7 +1356,7 @@
 		line-height: 1.5rem;
 		margin-bottom: 1.5rem;
 		min-height: unset;
-		text-align: left;
+		text-align: start;
 	}
 
 	.dialog__actions {
@@ -1499,7 +1499,7 @@
 		}
 
 		&+button.modal-container__close {
-			margin-right: 0.75rem;
+			margin-inline-end: 0.75rem;
 			margin-top: 0.75rem;
 		}
 
@@ -1663,7 +1663,7 @@
 			&__month {
 				border-radius: var(--border-radius-large);
 				height: 44px;
-				text-align: left;
+				text-align: start;
 				display: flex;
 				align-items: center;
 
@@ -1683,7 +1683,7 @@
 				margin: 0;
 
 				&__input {
-					padding-left: 2.5rem;
+					padding-inline-start: 2.5rem;
 				}
 
 				&__icon--leading {
@@ -1757,7 +1757,7 @@
 						flex-direction: row;
 
 						span.button-vue__text {
-							padding-right: 8px;
+							padding-inline-end: 8px;
 						}
 					}
 				}
@@ -1781,7 +1781,7 @@
 							line-height: 44px;
 
 							&.file-picker__file-name {
-								padding-left: 0.5rem;
+								padding-inline-start: 0.5rem;
 								overflow: hidden;
     							text-overflow: ellipsis;
 							}
@@ -1796,11 +1796,11 @@
 				}
 
 				&.row-modified, &.row-size {
-					text-align: right;
+					text-align: end;
 
 					span {
 						cursor: pointer;
-						padding-right: 8px;
+						padding-inline-end: 8px;
 					}
 				}
 			}
@@ -1852,13 +1852,13 @@
 						max-width: 100%;
 						min-height: 3rem;
 						min-width: 0;
-						padding-right: 0;
+						padding-inline-end: 0;
 
 						.folder__info {
 							min-width: 0;
 
 							&:last-child {
-								margin-right: 1rem;
+								margin-inline-end: 1rem;
 							}
 						}
 
@@ -1911,7 +1911,7 @@
 
 			.folder-open-outline-icon {
 				background-image: var(--icon-folder-dark);
-				margin-left: -0.5rem;
+				margin-inline-start: -0.5rem;
 				height: 24px;
 				width: 24px;
 
@@ -2092,7 +2092,7 @@
 				justify-content: space-between;
 				padding: 0.5rem 0;
 				line-height: 1rem;
-				margin-right: auto;
+				margin-inline-end: auto;
 				overflow: auto;
 
 				.share-select {
