@@ -170,23 +170,9 @@
 				}
 			}
 
-			&__content-right {
-
-				.upload-picker {
-					margin-inline-end: 1rem;
-				}
-
-				// disable Share button for Albums incl. for empty Albums (not supported by Firefox)
-				// button>.button-vue__wrapper>.button-vue__icon:has(span.share-variant-icon),
-				// button:not(.action-item__menutoggle) {
-				// 	display: none;
-				// }
-			}
 
 			// 'Add', 'Add to album', 'Unselect all' and '...' buttons
-			&__content,
-			&__content-right,
-			&__content-buttons {
+			&__content {
 
 				form {
 					height: 40px;
@@ -348,13 +334,6 @@
 				}
 			}
 
-			&__content-buttons {
-
-				button {
-					padding-inline-end: 0;
-					width: 2.25rem !important;
-				}
-			}
 		}
 
 		.albums-list {
@@ -578,57 +557,6 @@
 			}
 		}
 
-		// grid view of files and folders
-		.grid-container {
-			padding: 2rem 3rem;
-
-			.grid {
-				.grid-item-wrapper {
-					.folder {
-
-						&:active,
-						&:hover,
-						&:focus {
-							.folder-name {
-								opacity: 1;
-							}
-						}
-
-						.folder-name {
-							transition: none;
-							row-gap: 1rem;
-
-							// replace standart folder icon
-							span.icon-folder {
-								background-image: var(--icon-mime-folder-blue);
-								opacity: 1;
-							}
-
-							&__name {
-								color: var(--color-text-lighter);
-								font-weight: bold;
-								text-shadow: none;
-							}
-						}
-
-						.cover {
-							transition: none;
-							opacity: 0;
-						}
-
-						.folder-content {
-							display: none;
-						}
-					}
-
-					.file {
-						.cover {
-							transition: none;
-						}
-					}
-				}
-			}
-		}
 
 		// 'Albums' page
 		.collections,
@@ -1211,10 +1139,6 @@
 			}
 		}
 
-		.timeline__heading {
-			margin: 0;
-			padding: 0;
-		}
 
 		.album-form {
 			margin: 0;
@@ -1529,132 +1453,13 @@
 			}
 		}
 
-		&__actions {
-			flex-direction: row-reverse;
 
-			.upload-picker {
-				display: none;
-			}
-
-			button {
-				&:disabled {
-					& .material-design-icon.image-plus-icon {
-						background-image: var(--icon-add-dark);
-					}
-				}
-
-				& .material-design-icon.image-plus-icon {
-					background-image: var(--original-icon-add-white);
-					width: 44px;
-					height: 44px;
-					background-position: center;
-					background-repeat: no-repeat;
-					background-size: 24px;
-				}
-
-				svg {
-					display: none;
-				}
-			}
-		}
-
-		// Tiled Photos view
-		&__file-list.files-list-viewer {
-			.files-list-viewer__section-header {
-				background-color: var(--color-main-background);
-			}
-
-			div.file-container {
-				&::after {
-					display: none;
-				}
-
-				.checkbox-radio-switch {
-					// make unchecked checkboxes always visible
-					display: block;
-					visibility: visible;
-
-					// restyle unchecked checkboxes 
-					&__label {
-						.material-design-icon::before {
-							background-color: white;
-						}
-
-						&:hover {
-							.material-design-icon::before {
-								border-color: black;
-							}
-						}
-					}
-
-					// checked checkboxes will be green
-					&--checked {
-						.checkbox-radio-switch__label:before {
-							content: "";
-							background-image: var(--original-icon-check-white);
-							background-color: var(--color-success);
-							background-position: center;
-							background-repeat: no-repeat;
-							background-size: 18px;
-							border: none;
-							border-radius: var(--border-radius-pill);
-							height: 1.5rem;
-							width: 1.5rem;
-							margin: -2px -2px 0 0;
-						}
-
-						.checkbox-marked-icon {
-							display: none;
-						}
-					}
-				}
-
-				span.star-icon {
-					background-image: var(--icon-starred-yellow);
-					background-repeat: no-repeat;
-					background-position: center;
-					background-size: 18px;
-					width: 24px;
-					height: 24px;
-
-					svg {
-						display: none;
-					}
-				}
-
-				span.folder-icon {
-					background-image: var(--icon-folder-dark);
-					background-repeat: no-repeat;
-					background-position: center;
-					background-size: 18px;
-					width: 24px;
-					height: 24px;
-
-					svg {
-						display: none;
-					}
-				}
-			}
-		}
 
 		&__navigation {
 			display: block;
 			padding: 0;
 			overflow: visible;
 
-			&__month {
-				border-radius: var(--border-radius-large);
-				height: 44px;
-				text-align: start;
-				display: flex;
-				align-items: center;
-
-				&.selected,
-				&:not(.selected):hover {
-					background-color: var(--color-background-hover);
-					color: var(--color-primary);
-				}
-			}
 
 			.v-select.select {
 				display: none;
@@ -2149,28 +1954,6 @@
 					}
 				}
 			}
-		}
-	}
-}
-// File Info modal window
-#file-info-exif .modal-container {
-	&__content {
-		overflow: unset;
-	}
-
-	.modal__content--file {
-		.modal__right{
-			max-height: 35vh;
-			overflow: auto;
-			padding: 5px 20px;
-		}
-	}
-
-	button.modal-container__close {
-		background: white;
-
-		&:hover:not(:disabled) {
-			background: white;
 		}
 	}
 }
