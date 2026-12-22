@@ -47,6 +47,7 @@
 			font-size: 1.25rem;
 			font-weight: bold;
 			margin-bottom: 1rem;
+			margin-top: 0;
 			justify-content: start;
 		}
 
@@ -91,6 +92,10 @@
 
 			&.name-box {
 				flex-direction: unset;
+			}
+
+			&:nth-last-child(1 of .personal-settings-container:not([style*="display:none"], [style*="display: none"], [hidden])) {
+				margin-bottom: 0;
 			}
 
 			@media screen and (max-width: $breakpoint-mobile) {
@@ -480,19 +485,17 @@
 	}
 
 	.theming {
+		margin: 0;
 
 		p:first-child {
 			display: none;
 		}
 
 		h2 {
-
-			&.settings-section__title {
-				font-size: 32px;
-			}
+			font-size: 1.25rem;
 
 			&.subheader {
-				margin-top: 2rem;
+				margin-top: 30px;
 			}
 		}
 
@@ -537,6 +540,7 @@
 				}
 
 				h3 {
+					font-size: 1.125rem;
 					font-weight: bold;
 					margin-bottom: 0.5rem;
 					margin-top: 0.5rem;
@@ -649,8 +653,9 @@
 	#monthly-notifications-settings {
 		.settings-section {
 			margin: 0;
-			padding: 0 3rem;
+			padding: 3rem 3rem 0;
 			border: none;
+			width: 100%;
 
 			@media screen and (max-width: $breakpoint-mobile) {
 				padding-inline: 1.5rem;
