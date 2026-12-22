@@ -1,4 +1,4 @@
-/**
+/*!
  * @copyright Copyright (c) 2024 T-Systems International
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -6,16 +6,22 @@
  * Shows a favorite star indicator on favorited files/folders in unified search results.
  */
 
-const LOG = '[nmc-search-favorites]'
+import logger from '../logger.js'
 
 let favoriteIdsPromise = null
 
+/**
+ *
+ */
 function getRequestToken() {
 	return document.head.dataset.requesttoken
 		?? window.OC?.requestToken
 		?? ''
 }
 
+/**
+ *
+ */
 function getUserId() {
 	return window.OC?.currentUser ?? ''
 }
@@ -25,11 +31,15 @@ function getUserId() {
  * Result is cached for the page lifetime.
  */
 async function loadFavoriteIds() {
-	if (favoriteIdsPromise) return favoriteIdsPromise
+	if (favoriteIdsPromise) {
+		return favoriteIdsPromise
+	}
 
 	favoriteIdsPromise = (async () => {
 		const userId = getUserId()
-		if (!userId) return new Set()
+		if (!userId) {
+			return new Set()
+		}
 
 		const url = `/remote.php/dav/files/${encodeURIComponent(userId)}/`
 
@@ -49,7 +59,7 @@ async function loadFavoriteIds() {
 			})
 
 			if (!response.ok) {
-				console.warn(LOG, `REPORT failed: HTTP ${response.status}`)
+				logger.warn('Failed to load favorites', { status: response.status })
 				return new Set()
 			}
 
@@ -58,11 +68,11 @@ async function loadFavoriteIds() {
 			const ids = new Set()
 
 			Array.from(doc.getElementsByTagNameNS('http://owncloud.org/ns', 'fileid'))
-				.forEach(el => ids.add(el.textContent.trim()))
+				.forEach((el) => ids.add(el.textContent.trim()))
 
 			return ids
 		} catch (err) {
-			console.error(LOG, 'Error loading favorites:', err)
+			logger.error('Error loading favorites', { name: err?.name })
 			return new Set()
 		}
 	})()
@@ -70,9 +80,15 @@ async function loadFavoriteIds() {
 	return favoriteIdsPromise
 }
 
+/**
+ *
+ * @param {HTMLElement} item - The unified search result element.
+ */
 function addFavoriteMarker(item) {
 	const iconEl = item.querySelector('.result-item__icon')
-	if (!iconEl || iconEl.querySelector('.nmc-search-favorite')) return
+	if (!iconEl || iconEl.querySelector('.nmc-search-favorite')) {
+		return
+	}
 
 	const marker = document.createElement('span')
 	marker.className = 'nmc-search-favorite'
@@ -80,14 +96,23 @@ function addFavoriteMarker(item) {
 	iconEl.appendChild(marker)
 }
 
+/**
+ *
+ * @param {HTMLElement} item - The unified search result element.
+ * @param {Set<string>} favoriteIds - IDs of the favorited files.
+ */
 async function processResultItem(item, favoriteIds) {
 	item.dataset.nmcFavChecked = '1'
 
 	const link = item.querySelector('a[href*="/index.php/f/"]')
-	if (!link) return
+	if (!link) {
+		return
+	}
 
 	const match = link.href.match(/\/index\.php\/f\/(\d+)/)
-	if (!match) return
+	if (!match) {
+		return
+	}
 
 	const fileId = match[1]
 	if (favoriteIds.has(fileId)) {
@@ -95,14 +120,19 @@ async function processResultItem(item, favoriteIds) {
 	}
 }
 
+/**
+ *
+ */
 async function processUnprocessedItems() {
 	const unprocessed = [
 		...document.querySelectorAll('.result-item:not([data-nmc-fav-checked])'),
 	]
-	if (unprocessed.length === 0) return
+	if (unprocessed.length === 0) {
+		return
+	}
 
 	const favoriteIds = await loadFavoriteIds()
-	unprocessed.forEach(item => processResultItem(item, favoriteIds))
+	unprocessed.forEach((item) => processResultItem(item, favoriteIds))
 }
 
 window.addEventListener('DOMContentLoaded', () => {

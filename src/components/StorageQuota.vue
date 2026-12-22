@@ -10,7 +10,8 @@
 			</div>
 		</div>
 		<ProgressBar :percentage="memoryUsed" />
-		<a class="storage-quota__link"
+		<a
+			class="storage-quota__link"
 			target="_blank"
 			rel="noopener"
 			href="https://cloud.telekom-dienste.de/tarife"
@@ -22,104 +23,115 @@
 </template>
 
 <script>
-import { loadStats, IS_LEGACY_VERSION } from './filesSettings.utils.ts'
+import { subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { formatFileSize } from '@nextcloud/files'
-import { subscribe } from '@nextcloud/event-bus'
-import { throttle, debounce } from 'throttle-debounce'
-import { generateUrl } from '@nextcloud/router'
+import { translate } from '@nextcloud/l10n'
+import { debounce, throttle } from 'throttle-debounce'
+import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import ProgressBar from './ProgressBar.vue'
-import axios from '@nextcloud/axios'
-import { translate, getCanonicalLocale } from '@nextcloud/l10n'
-import { NcIconSvgWrapper } from '@nextcloud/vue'
-import cloudSvg from '../../img/app-logo.svg'
-import cloudIconSvg from '../../img/actions/cloud.svg'
+import cloudIconSvg from '../../img/actions/cloud.svg?raw'
+import { fetchStorageStats, loadStats } from './filesSettings.utils.ts'
 
 export default {
 	components: {
 		ProgressBar,
 		NcIconSvgWrapper,
 	},
+
 	data() {
 		return {
 			loadingStorageStats: false,
+			storageStatsInterval: null,
 			storageStats: {},
 		}
 	},
+
 	computed: {
 		formattedStats() {
-			const usedQuotaByte = formatFileSize(this.storageStats?.used, false, true).replace(/iB/g, 'B')
-			const quotaByte = formatFileSize(this.storageStats?.quota, false, true).replace(/iB/g, 'B')
+			const usedQuotaByte = formatFileSize(this.storageStats?.used ?? 0, false, true).replace(/iB/g, 'B')
+			const quotaByte = formatFileSize(this.storageStats?.quota ?? 0, false, true).replace(/iB/g, 'B')
 			return { usedQuotaByte, quotaByte }
 		},
+
 		storageStatsTitle() {
 			const { usedQuotaByte } = this.formattedStats
 
 			if (this.storageStats?.quota < 0) {
-				return `<b>${usedQuotaByte}</b> ` + t('nmctheme', 'used')
+				return `<b>${usedQuotaByte}</b> ` + translate('nmctheme', 'used')
 			}
 
-			const usedQuotaPercent = t('nmctheme', 'Storage at {percentage}% used', { percentage: Math.round(this.memoryUsed) })
+			const usedQuotaPercent = translate('nmctheme', 'Storage at {percentage}% used', { percentage: Math.round(this.memoryUsed) })
 
 			return `${usedQuotaByte} <span class="storage-percentage">(${usedQuotaPercent})</span>`
 		},
+
 		memoryUsed() {
-			return parseFloat((this.storageStats?.used / this.storageStats?.quota) * 100).toFixed(2)
+			const used = Number(this.storageStats?.used ?? 0)
+			const quota = Number(this.storageStats?.quota ?? 0)
+
+			if (quota <= 0 || !Number.isFinite(used) || !Number.isFinite(quota)) {
+				return 0
+			}
+
+			return Math.max(0, Math.round(used / quota * 10000) / 100)
 		},
-		memoryUsage() {
-			return parseFloat((this.storageStats?.used / this.storageStats?.quota) * 100).toFixed(2).toLocaleString(getCanonicalLocale())
-		},
-		currentImage() {
-			return cloudSvg
-		},
+
 		cloudIconSvg() {
 			return cloudIconSvg
 		},
 	},
+
 	beforeMount() {
 		this.loadStorageStats()
 		/**
 		 * Update storage stats every minute
 		 * TODO: remove when all views are migrated to Vue
 		 */
-		setInterval(this.throttleUpdateStorageStats, 60 * 1000)
+		this.storageStatsInterval = setInterval(this.throttleUpdateStorageStats, 60 * 1000)
 
 		subscribe('files:node:created', this.throttleUpdateStorageStats)
 		subscribe('files:node:deleted', this.throttleUpdateStorageStats)
 		subscribe('files:node:moved', this.throttleUpdateStorageStats)
 		subscribe('files:node:updated', this.throttleUpdateStorageStats)
 	},
+
+	beforeUnmount() {
+		clearInterval(this.storageStatsInterval)
+
+		unsubscribe('files:node:created', this.throttleUpdateStorageStats)
+		unsubscribe('files:node:deleted', this.throttleUpdateStorageStats)
+		unsubscribe('files:node:moved', this.throttleUpdateStorageStats)
+		unsubscribe('files:node:updated', this.throttleUpdateStorageStats)
+	},
+
 	methods: {
-		debounceUpdateStorageStats: debounce(200, function(event) {
-			this.updateStorageStats(event)
+		debounceUpdateStorageStats: debounce(200, function() {
+			this.updateStorageStats()
 		}),
-		throttleUpdateStorageStats: throttle(1000, function(event) {
-			this.updateStorageStats(event)
+
+		throttleUpdateStorageStats: throttle(1000, function() {
+			this.updateStorageStats()
 		}),
+
 		async loadStorageStats() {
 			this.storageStats = await loadStats()
 		},
-		async updateStorageStats(event = null) {
+
+		async updateStorageStats() {
 			if (this.loadingStorageStats) {
 				return
 			}
 
 			this.loadingStorageStats = true
 			try {
-				const response = await axios.get(
-					IS_LEGACY_VERSION
-						? generateUrl('/apps/files/ajax/getstoragestats')
-						: generateUrl('/apps/files/api/v1/stats'),
-				)
-				if (!response?.data?.data) {
-					throw new Error('Invalid storage stats')
-				}
-				this.storageStats = response.data.data
-			} catch (error) {
+				this.storageStats = await fetchStorageStats()
+			} catch {
 				// log
 			} finally {
 				this.loadingStorageStats = false
 			}
 		},
+
 		t: translate,
 	},
 }

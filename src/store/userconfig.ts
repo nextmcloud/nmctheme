@@ -1,61 +1,69 @@
-import { defineStore } from 'pinia'
 import { emit, subscribe } from '@nextcloud/event-bus'
 import { loadState } from '@nextcloud/initial-state'
+import { defineStore } from 'pinia'
 import { updateDisplaySettings } from '../components/filesSettings.utils'
-import Vue from 'vue'
 
 export interface UserConfig {
 	[key: string]: boolean
 }
 
-const userConfig = loadState('files', 'config', {
+const defaults: UserConfig = {
 	show_hidden: false,
 	crop_image_previews: false,
-	_initialized: false,
-}) as UserConfig
+}
 
-export const useUserConfigStore = function(...args) {
-	const store = defineStore('userconfig', {
-		state: (): UserConfig => {
-			const textState = {
-				show_folder_info: loadState('text', 'workspace_enabled', false),
-			}
-			return { ...userConfig, ...textState }
+const userConfig = loadState(
+	'files',
+	'config',
+	defaults,
+) as UserConfig
+
+const useStore = defineStore('userconfig', {
+	state: (): UserConfig => ({
+		...defaults,
+		...userConfig,
+		show_folder_info: loadState('text', 'workspace_enabled', false),
+		_initialized: false,
+	}),
+
+	actions: {
+		onUpdate(key: string, value: boolean) {
+			this.$state[key] = value
 		},
 
-		actions: {
-			/**
-			 * Update the user config local store
-			 * @param key
-			 * @param value
-			 */
-			onUpdate(key: string, value: boolean) {
-				Vue.set(this, key, value)
-			},
-
-			/**
-			 * Update the user config local store AND on server side
-			 * @param key
-			 * @param value
-			 */
-			async update(key: string, value: boolean) {
-				await updateDisplaySettings(key, value)
-
+		async update(key: string, value: boolean) {
+			if (await updateDisplaySettings(key, value)) {
 				emit('files:config:updated', { key, value })
-			},
+			}
 		},
-	})
+	},
+})
 
-	const userConfigStore = store(...args)
+/**
+ *
+ * @param args - Arguments passed to the Pinia store factory.
+ */
+export function useUserConfigStore(...args: Parameters<typeof useStore>) {
+	const store = useStore(...args)
 
-	// Make sure we only register the listeners once
-	if (!userConfigStore._initialized) {
+	if (!store._initialized) {
 		subscribe('files:config:updated', (params) => {
-			const userParams = params as { key: string; value: boolean }
-			userConfigStore.onUpdate(userParams.key, userParams.value)
+			const { key, value } = params as {
+				key: string
+				value: boolean
+			}
+
+			if (
+				key !== '_initialized'
+				&& Object.hasOwn(store.$state, key)
+				&& typeof value === 'boolean'
+			) {
+				store.onUpdate(key, value)
+			}
 		})
-		userConfigStore.onUpdate('_initialized', true)
+
+		store.onUpdate('_initialized', true)
 	}
 
-	return userConfigStore
+	return store
 }

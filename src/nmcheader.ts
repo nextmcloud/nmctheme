@@ -1,8 +1,7 @@
-import Vue from 'vue'
-import NmcAppMenu from './components/NmcAppMenu.vue'
-import UserMenu from './components/UserMenu.vue'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import { createApp } from 'vue'
+import NmcAppMenu from './components/NmcAppMenu.vue'
 
 const app = 'nmctheme'
 
@@ -38,6 +37,49 @@ const menuItems = [{
 	target: '_blank',
 }]
 
+/**
+ *
+ * @param userMenu - The user menu containing the custom entries.
+ */
+function addUserMenuItems(userMenu: Element) {
+	if (userMenu.querySelector('[data-nmc-menu-entry]')) {
+		return
+	}
+
+	const fragment = document.createDocumentFragment()
+
+	for (const item of menuItems) {
+		const entry = document.createElement('li')
+		entry.id = item.id
+		entry.className = 'menu-entry'
+		entry.dataset.nmcMenuEntry = 'true'
+
+		const link = document.createElement('a')
+		link.href = item.url
+		link.target = item.target
+
+		if (item.target === '_blank') {
+			link.rel = 'noopener noreferrer'
+			link.setAttribute(
+				'aria-label',
+				item.name + ', ' + t(app, 'opens in new tab'),
+			)
+		}
+
+		const label = document.createElement('span')
+		label.textContent = item.name
+
+		link.appendChild(label)
+		entry.appendChild(link)
+		fragment.appendChild(entry)
+	}
+
+	userMenu.prepend(fragment)
+}
+
+/**
+ *
+ */
 function updateNotificationsLabel() {
 	const textEl = document
 		.querySelector('#notifications button')
@@ -50,6 +92,9 @@ function updateNotificationsLabel() {
 	return false
 }
 
+/**
+ *
+ */
 function updateSearchLabel() {
 	const labelEl = document.querySelector('#header .header-center .unified-search-input__label')
 	const inputEl = document.querySelector<HTMLInputElement>('#header .header-center .unified-search-input__input')
@@ -63,6 +108,10 @@ function updateSearchLabel() {
 }
 
 // NC 34+ shows results only once typing starts; open them right away in the NC 33 search dialog
+/**
+ *
+ * @param headerCenter - The central header container.
+ */
 function openSearchAsDialog(headerCenter: HTMLElement) {
 	const title = document.createElement('h2')
 	title.className = 'nmc-unified-search-title'
@@ -95,12 +144,17 @@ function openSearchAsDialog(headerCenter: HTMLElement) {
 }
 
 // NC 34+ layout: the search moved into .header-center and the app list became a waffle popover
+/**
+ *
+ * @param headerCenter - The central header container.
+ */
 function adaptHeaderSince34(headerCenter: HTMLElement) {
 	const headerStart = document.querySelector('#header .header-start')
 	if (headerStart !== null) {
 		const appMenu = document.createElement('div')
 		headerStart.appendChild(appMenu)
-		new (Vue.extend(NmcAppMenu))().$mount(appMenu)
+		appMenu.style.display = 'contents'
+		createApp(NmcAppMenu).mount(appMenu)
 	}
 
 	openSearchAsDialog(headerCenter)
@@ -123,9 +177,9 @@ window.addEventListener('DOMContentLoaded', function() {
 
 	const head = document.querySelector('head')
 	if (head !== null) {
-		const user = head.attributes['data-user-displayname'].value
+		const user = head.getAttribute('data-user-displayname')
 		const menuButton = document.querySelector('#user-menu > button')
-		if (menuButton !== null) {
+		if (menuButton !== null && user !== null) {
 			const username = document.createElement('span')
 			username.className = 'button-vue__label'
 			username.innerText = user
@@ -155,15 +209,10 @@ window.addEventListener('DOMContentLoaded', function() {
 			})
 		}
 
-		const menuElements = document.createElement('div')
-		menuElements.id = 'nmcsettings-menu'
-
 		const userMenu = document.querySelector('#header-menu-user-menu .header-menu__content ul')
-		if (userMenu !== null) {
-			userMenu.prepend(menuElements)
-		}
 
-		const View = Vue.extend(UserMenu)
-		new View({ propsData: { menuItems } }).$mount('#nmcsettings-menu')
+		if (userMenu !== null) {
+			addUserMenuItems(userMenu)
+		}
 	}
 })

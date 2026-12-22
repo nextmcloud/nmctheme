@@ -1,6 +1,7 @@
 <template>
 	<div class="display-settings">
-		<button id="display-settings-btn"
+		<button
+			id="display-settings-btn"
 			class="display-btn"
 			type="button"
 			:class="{open: isOpened}"
@@ -9,24 +10,28 @@
 			@click.stop="toggleOpen">
 			{{ t('nmctheme', 'Display settings') }}
 		</button>
-		<div id="display-settings-list"
+		<div
+			id="display-settings-list"
 			class="display-settings__list"
 			:class="{open: isOpened}"
 			aria-labelledby="display-settings-btn">
-			<NcCheckboxRadioSwitch v-if="textAvailable"
-				:checked="userConfig.show_folder_info"
-				:disabled="isOpened ? false : true"
-				@update:checked="setConfig('show_folder_info', $event)">
+			<NcCheckboxRadioSwitch
+				v-if="textAvailable"
+				:modelValue="userConfig.show_folder_info"
+				:disabled="!isOpened"
+				@update:modelValue="setConfig('show_folder_info', $event)">
 				{{ t('nmctheme', 'Show folder info text') }}
 			</NcCheckboxRadioSwitch>
-			<NcCheckboxRadioSwitch :checked="userConfig.show_hidden"
-				:disabled="isOpened ? false : true"
-				@update:checked="setConfig('show_hidden', $event)">
+			<NcCheckboxRadioSwitch
+				:modelValue="userConfig.show_hidden"
+				:disabled="!isOpened"
+				@update:modelValue="setConfig('show_hidden', $event)">
 				{{ t('files', 'Show hidden files') }}
 			</NcCheckboxRadioSwitch>
-			<NcCheckboxRadioSwitch :checked="userConfig.crop_image_previews"
-				:disabled="isOpened ? false : true"
-				@update:checked="setConfig('crop_image_previews', $event)">
+			<NcCheckboxRadioSwitch
+				:modelValue="userConfig.crop_image_previews"
+				:disabled="!isOpened"
+				@update:modelValue="setConfig('crop_image_previews', $event)">
 				{{ t('files', 'Crop image previews') }}
 			</NcCheckboxRadioSwitch>
 		</div>
@@ -34,41 +39,48 @@
 </template>
 
 <script>
-import NcCheckboxRadioSwitch from '@nextcloud/vue/dist/Components/NcCheckboxRadioSwitch.js'
-import { useUserConfigStore } from '../store/userconfig.ts'
 import { loadState } from '@nextcloud/initial-state'
 import { translate } from '@nextcloud/l10n'
+import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
+import { useUserConfigStore } from '../store/userconfig.ts'
 
 export default {
 	components: {
 		NcCheckboxRadioSwitch,
 	},
+
 	setup() {
 		const userConfigStore = useUserConfigStore()
 		return {
 			userConfigStore,
 		}
 	},
+
 	data() {
 		return {
 			isOpened: false,
 		}
 	},
+
 	computed: {
 		userConfig() {
 			return this.userConfigStore
 		},
+
 		textAvailable() {
 			return loadState('text', 'workspace_available', false)
 		},
 	},
+
 	methods: {
 		setConfig(key, value) {
 			this.userConfigStore.update(key, value)
 		},
+
 		toggleOpen() {
 			this.isOpened = !this.isOpened
 		},
+
 		t: translate,
 	},
 }

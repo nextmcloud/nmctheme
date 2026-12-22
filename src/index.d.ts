@@ -1,10 +1,22 @@
 declare global {
-    interface Window {
-        _oc_theme_l10n_overrides?: ThemeTranslations
-        _oc_config: { version: string } & Record<string, any>
-        OCA: { Theming: {cacheBuster: string }, Viewer: any, Files: any }
-        OC: { requestToken: string }
-    }
+	interface Window {
+		OC?: {
+			requestToken?: string
+			currentUser?: string
+			MimeTypeList?: {
+				aliases?: Record<string, string>
+			}
+			MimeType?: {
+				getIconUrl?: (mimetype: string) => string | undefined
+				[key: string]: unknown
+			}
+		}
+		OCA?: {
+			Theming?: {
+				cacheBuster?: string
+			}
+		}
+	}
 }
 
-export default global
+export {}

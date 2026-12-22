@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function() {
 		const filesTable = document.querySelector('.files-list')
 
 		if (filesTable) {
-			filesTable.querySelectorAll('.files-list__row').forEach(row => {
+			filesTable.querySelectorAll('.files-list__row').forEach((row) => {
 				// check if row contains .key-icon (E2EE)
 				if (row.querySelector('.key-icon')) {
 					// if it does, hide .action-item of this row

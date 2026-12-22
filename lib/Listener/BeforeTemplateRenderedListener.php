@@ -136,7 +136,7 @@ class BeforeTemplateRenderedListener implements IEventListener {
 				'src' => $mimetypelist . '?nmcv=' . $cacheBuster ],
 			'');
 
-		foreach ($this->assets->getStylesheetHeaders($cacheBuster) as $attributes) {
+		foreach ($this->assets->getStylesheetHeaders($cacheBuster, includeComponentStyles: true) as $attributes) {
 			\OCP\Util::addHeader('link', $attributes, '');
 		}
 

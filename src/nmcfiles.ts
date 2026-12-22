@@ -1,12 +1,17 @@
-import { getFileActions, registerFileAction, FileAction, Node, Permission, View, getNavigation } from '@nextcloud/files'
+import type { IView, Node } from '@nextcloud/files'
+
 import { subscribe } from '@nextcloud/event-bus'
+import {
+	getNavigation,
+	Permission,
+} from '@nextcloud/files'
 import { loadState } from '@nextcloud/initial-state'
 import { getLanguage, translate as t } from '@nextcloud/l10n'
-import { sidebarAction } from './utils/sidebar.js'
+import { registerNmcFileActions } from './utils/fileActions.ts'
 
 const Navigation = getNavigation()
 
-const sharinginView = Navigation.views.find(view => view.id === 'sharingin')
+const sharinginView = Navigation.views.find((view) => view.id === 'sharingin')
 
 if (sharinginView) {
 	sharinginView.order = 3
@@ -14,7 +19,7 @@ if (sharinginView) {
 	Navigation.register(sharinginView)
 }
 
-const filesView = Navigation.views.find(view => view.id === 'files')
+const filesView = Navigation.views.find((view) => view.id === 'files')
 
 if (filesView) {
 	filesView.order = 10
@@ -22,113 +27,41 @@ if (filesView) {
 	Navigation.register(filesView)
 }
 
-type FilesNavigation = {
-	active: View | null
-	addEventListener(type: 'updateActive', listener: (event: CustomEvent<View | null>) => void): void
-}
-
-const syncFilesViewAttribute = (view: View | null) => {
+/**
+ *
+ * @param view - The active Files navigation view.
+ */
+function syncFilesViewAttribute(view: IView | null) {
 	if (view) {
 		document.body.dataset.nmcFilesView = view.id
+	} else {
+		delete document.body.dataset.nmcFilesView
 	}
 }
 
-// The bundled @nextcloud/files v3 getNavigation() is not the instance NC33 uses
-const setupFilesViewAttribute = () => {
-	const navigation = (window as unknown as { _nc_files_scope?: { v4_0?: { navigation?: FilesNavigation } } })
-		._nc_files_scope?.v4_0?.navigation
-	if (!navigation) return
+/**
+ *
+ */
+function setupFilesViewAttribute() {
+	syncFilesViewAttribute(Navigation.active)
 
-	syncFilesViewAttribute(navigation.active)
-	navigation.addEventListener('updateActive', (event) => syncFilesViewAttribute(event.detail))
+	Navigation.addEventListener('updateActive', (event) => {
+		syncFilesViewAttribute(event.detail)
+	})
 }
 
 if (document.readyState === 'loading') {
-	document.addEventListener('DOMContentLoaded', setupFilesViewAttribute)
+	document.addEventListener('DOMContentLoaded', setupFilesViewAttribute, { once: true })
 } else {
 	setupFilesViewAttribute()
 }
 
-const handleCancel = async () => {
-	return true
-}
-
-const fileAction = new FileAction({
-	id: 'cancel_select',
-	order: 10000000,
-	iconSvgInline() {
-		return ''
-	},
-	displayName() {
-		return t('files', 'Cancel')
-	},
-	enabled() {
-		return true
-	},
-	async execBatch(nodes: Node[]) {
-		const result = handleCancel()
-		return Promise.all(nodes.map(() => result))
-	},
-	async exec(): Promise<boolean|null> {
-		const result = handleCancel()
-		return result
-	},
-})
-
-registerFileAction(fileAction)
-
-const FileActions = getFileActions()
-
-const renameAction = FileActions.find(action => action.id === 'rename')
-
-if (renameAction?.enabled) {
-	const originalEnabled = renameAction.enabled
-
-	// Relies on `_action` being a plain field on FileAction (@nextcloud/files
-	// internal detail) - re-verify on @nextcloud/files upgrades.
-	;(renameAction as unknown as { _action: { enabled: typeof originalEnabled } })._action.enabled = (nodes: Node[], view: View) => {
-		if (view.id !== 'favorites') {
-			return originalEnabled(nodes, view)
-		}
-
-		return nodes.every(node =>
-			Boolean(node.permissions & Permission.DELETE)
-			&& Boolean(node.permissions & Permission.UPDATE),
-		)
-	}
-}
-
-const sharingStatusAction = FileActions.find(action => action.id === 'sharing-status')
-
-if (sharingStatusAction) {
-
-	const sharingStatusMenuAction = new FileAction({
-		id: 'sharing-status-menu',
-		order: -100,
-		iconSvgInline() {
-			return ''
-		},
-		displayName() {
-			return t('files_sharing', 'Sharing')
-		},
-		enabled() {
-			return true
-		},
-		async exec(node: Node, view: View, dir: string) {
-			if ((node.permissions & Permission.READ) !== 0) {
-				window.OCA?.Files?.Sidebar?.setActiveTab?.('sharing')
-				return sidebarAction(node, view, dir)
-			}
-			return null
-		},
-	})
-
-	registerFileAction(sharingStatusMenuAction)
-
-}
+registerNmcFileActions()
 
 /**
  * NC33 labels the upload button "New"; production calls it "Add".
+ *
+ * @param container - The container to inspect for file upload controls.
  */
 function fixUploadButton(container: Element): void {
 	const buttonText = container.querySelector('.button-vue__text')
@@ -138,8 +71,11 @@ function fixUploadButton(container: Element): void {
 	}
 }
 
+/**
+ *
+ */
 function relocateRefreshIcon(): void {
-	document.querySelectorAll('.files-list__header').forEach(header => {
+	document.querySelectorAll('.files-list__header').forEach((header) => {
 		const picker = header.querySelector('[data-cy-upload-picker].files-list__header-upload-button')
 			?? document.querySelector('[data-cy-upload-picker].files-list__header-upload-button--narrow')
 		const icon = header.querySelector('.files-list__refresh-icon')
@@ -147,11 +83,15 @@ function relocateRefreshIcon(): void {
 		const buttonWrapper = picker?.querySelector(':scope > .action-item')
 		const progress = picker?.querySelector(':scope > .upload-picker__progress')
 
-		if (!icon || !buttonWrapper || !progress) return
+		if (!icon || !buttonWrapper || !progress) {
+			return
+		}
 
 		// Avoid triggering another DOM mutation if the icon
 		// is already in its intended position.
-		if (progress.previousElementSibling === icon) return
+		if (progress.previousElementSibling === icon) {
+			return
+		}
 
 		progress.before(icon)
 	})
@@ -161,18 +101,26 @@ function relocateRefreshIcon(): void {
  * Vue still owns the loader and expects it in the header. Switching between the narrow
  * and wide layouts re-creates the upload picker and would destroy the loader inside it,
  * so hand it back to the header before it gets relocated into the new picker.
+ *
+ * @param mutations - The observed DOM mutations.
  */
 function rescueRefreshIcon(mutations: MutationRecord[]): void {
 	const header = document.querySelector('.files-list__header')
-	if (!header) return
+	if (!header) {
+		return
+	}
 
 	mutations.forEach(({ removedNodes }) => {
-		removedNodes.forEach(node => {
-			if (!(node instanceof Element) || node.matches('.files-list__header') || node.querySelector('.files-list__header')) return
+		removedNodes.forEach((node) => {
+			if (!(node instanceof Element) || node.matches('.files-list__header') || node.querySelector('.files-list__header')) {
+				return
+			}
 
 			const picker = node.matches('[data-cy-upload-picker]') ? node : node.querySelector('[data-cy-upload-picker]')
 			const icon = picker?.querySelector(':scope > .files-list__refresh-icon')
-			if (!icon) return
+			if (!icon) {
+				return
+			}
 
 			const breadcrumbs = header.querySelector('.files-list__breadcrumbs')
 			if (breadcrumbs) {
@@ -211,8 +159,12 @@ function setupFilesSettingsNavigationPosition(): void {
 		const deletedFilesItem = document.querySelector<HTMLElement>('[data-cy-files-navigation-item="trashbin"]')
 		const navigationList = deletedFilesItem?.closest('ul.app-navigation-list')
 
-		if (!settingsItem || !deletedFilesItem || !navigationList) return
-		if (settingsItem.parentElement === navigationList && deletedFilesItem.nextElementSibling === settingsItem) return
+		if (!settingsItem || !deletedFilesItem || !navigationList) {
+			return
+		}
+		if (settingsItem.parentElement === navigationList && deletedFilesItem.nextElementSibling === settingsItem) {
+			return
+		}
 
 		deletedFilesItem.after(settingsItem)
 	}
@@ -243,7 +195,9 @@ function setupLinkBubbleFix(): void {
 	const observer = new MutationObserver((mutations: MutationRecord[]) => {
 		for (const mutation of mutations) {
 			for (const node of Array.from(mutation.addedNodes)) {
-				if (!(node instanceof Element)) continue
+				if (!(node instanceof Element)) {
+					continue
+				}
 				const candidates = node.matches('[data-tippy-root]')
 					? [node]
 					: Array.from(node.querySelectorAll('[data-tippy-root]'))
@@ -266,19 +220,29 @@ if (document.readyState === 'loading') {
 
 const PENDING_SHARES_BODY_CLASS = 'nmc-pendingshares-view'
 
+/**
+ *
+ */
 function isPendingSharesPage(): boolean {
 	return window.location.pathname.includes('/pendingshares')
 }
 
+/**
+ *
+ */
 function syncPendingSharesBodyClass(): void {
 	document.body.classList.toggle(PENDING_SHARES_BODY_CLASS, isPendingSharesPage())
 }
 
 /**
  * Prevent row clicks, sidebar opening, and right-click context menu on pending share rows.
+ *
+ * @param row - The pending share row to update.
  */
 function blockPendingShareRowClick(row: HTMLElement): void {
-	if (row.dataset.pendingShareBlocked === 'true') return
+	if (row.dataset.pendingShareBlocked === 'true') {
+		return
+	}
 
 	row.addEventListener('click', (event: MouseEvent) => {
 		const target = event.target as HTMLElement
@@ -298,12 +262,16 @@ function blockPendingShareRowClick(row: HTMLElement): void {
 
 /**
  * Filter menu to show only Accept/Reject share if it belongs to a pending share row.
+ *
+ * @param popper - The action menu container to inspect.
  */
 function filterPendingSharePopper(popper: Element): void {
 	const menu = popper.querySelector<HTMLElement>('ul[role="menu"]')
-	if (!menu || !menu.querySelector('.files-list__row-action-accept-share')) return
+	if (!menu || !menu.querySelector('.files-list__row-action-accept-share')) {
+		return
+	}
 
-	menu.querySelectorAll<HTMLElement>('li.action, li.action-separator').forEach(item => {
+	menu.querySelectorAll<HTMLElement>('li.action, li.action-separator').forEach((item) => {
 		const keep = item.classList.contains('files-list__row-action-accept-share')
 			|| item.classList.contains('files-list__row-action-reject-share')
 		item.style.display = keep ? '' : 'none'
@@ -318,8 +286,14 @@ function patchHistoryForNavigation(): void {
 	const dispatch = () => window.dispatchEvent(new Event('locationchange'))
 	const originalPush = history.pushState.bind(history)
 	const originalReplace = history.replaceState.bind(history)
-	history.pushState = (...args) => { originalPush(...args); dispatch() }
-	history.replaceState = (...args) => { originalReplace(...args); dispatch() }
+	history.pushState = (...args) => {
+		originalPush(...args)
+		dispatch()
+	}
+	history.replaceState = (...args) => {
+		originalReplace(...args)
+		dispatch()
+	}
 }
 
 /**
@@ -335,7 +309,7 @@ function setupPendingShare(): void {
 
 	// Handle rows already in the DOM on init
 	if (isPendingSharesPage()) {
-		document.querySelectorAll<HTMLElement>('tr[data-cy-files-list-row]').forEach(row => {
+		document.querySelectorAll<HTMLElement>('tr[data-cy-files-list-row]').forEach((row) => {
 			blockPendingShareRowClick(row)
 		})
 	}
@@ -344,9 +318,13 @@ function setupPendingShare(): void {
 	const observer = new MutationObserver((mutations: MutationRecord[]) => {
 		for (const mutation of mutations) {
 			if (mutation.type === 'childList') {
-				if (!isPendingSharesPage()) continue
+				if (!isPendingSharesPage()) {
+					continue
+				}
 				for (const node of Array.from(mutation.addedNodes)) {
-					if (!(node instanceof Element)) continue
+					if (!(node instanceof Element)) {
+						continue
+					}
 					const rows = node.matches('tr[data-cy-files-list-row]')
 						? [node as HTMLElement]
 						: Array.from(node.querySelectorAll<HTMLElement>('tr[data-cy-files-list-row]'))
@@ -373,12 +351,19 @@ function setupPendingShare(): void {
 
 	// Click capture: retry across frames until the popper is open
 	document.addEventListener('click', (event: MouseEvent) => {
-		if (!(event.target as Element).closest('button.action-item__menutoggle')) return
+		if (!(event.target as Element).closest('button.action-item__menutoggle')) {
+			return
+		}
 
 		const tryFilter = (remaining: number): void => {
 			const popper = document.querySelector('.v-popper__popper.v-popper__popper--shown')
-			if (popper) { filterPendingSharePopper(popper); return }
-			if (remaining > 0) requestAnimationFrame(() => tryFilter(remaining - 1))
+			if (popper) {
+				filterPendingSharePopper(popper)
+				return
+			}
+			if (remaining > 0) {
+				requestAnimationFrame(() => tryFilter(remaining - 1))
+			}
 		}
 		requestAnimationFrame(() => tryFilter(10))
 	}, true)
@@ -397,14 +382,18 @@ function setupGridViewScrollFix(): void {
 
 	const domObserver = new MutationObserver(() => {
 		const el = document.querySelector('.files-list')
-		if (!el || el === filesListEl) return
+		if (!el || el === filesListEl) {
+			return
+		}
 		filesListEl = el
 
 		let prevIsGrid = el.classList.contains('files-list--grid')
 		classObserver?.disconnect()
 		classObserver = new MutationObserver(() => {
 			const isGrid = el.classList.contains('files-list--grid')
-			if (isGrid === prevIsGrid) return
+			if (isGrid === prevIsGrid) {
+				return
+			}
 			prevIsGrid = isGrid
 			setTimeout(() => el.dispatchEvent(new Event('scroll', { bubbles: true })), 0)
 		})
@@ -427,15 +416,19 @@ if (document.readyState === 'loading') {
 function setupFilterRelocation(): void {
 	const relocate = (): void => {
 		const target = document.querySelector<HTMLElement>('.files-list__filters')
-		if (!target) return
+		if (!target) {
+			return
+		}
 
 		const headerFilters = document.querySelector<HTMLElement>(
 			'.files-list__header [data-test-id="files-list-filters"]',
 		)
-		if (!headerFilters) return
+		if (!headerFilters) {
+			return
+		}
 
 		// Drop any stale copy before moving, in case Vue recreated the element.
-		target.querySelectorAll('[data-test-id="files-list-filters"]').forEach(el => el.remove())
+		target.querySelectorAll('[data-test-id="files-list-filters"]').forEach((el) => el.remove())
 		target.appendChild(headerFilters)
 	}
 
@@ -466,14 +459,18 @@ function setupModifiedFilterCalendar(): void {
 
 	const toDisplayRange = (value: string): string | null => {
 		const match = dateSeparator && value.match(/^(\d{4})-(\d\d)-(\d\d) ~ (\d{4})-(\d\d)-(\d\d)$/)
-		if (!match) return null
+		if (!match) {
+			return null
+		}
 		const [, y1, m1, d1, y2, m2, d2] = match
 		return [d1, m1, y1].join(dateSeparator) + rangeSeparator + [d2, m2, y2].join(dateSeparator)
 	}
 
 	const toIsoRange = (value: string): string | null => {
 		const match = dateSeparator && value.match(/^(\d\d)\D(\d\d)\D(\d{4})\D+(\d\d)\D(\d\d)\D(\d{4})$/)
-		if (!match) return null
+		if (!match) {
+			return null
+		}
 		const [, d1, m1, y1, d2, m2, y2] = match
 		return `${y1}-${m1}-${d1} ~ ${y2}-${m2}-${d2}`
 	}
@@ -487,7 +484,7 @@ function setupModifiedFilterCalendar(): void {
 	// A data attribute, not a class: Vue overwrites the cells' class on re-render.
 	const markFutureCells = (panel: HTMLElement): void => {
 		const today = startOfToday()
-		panel.querySelectorAll<HTMLElement>('td.cell[title]').forEach(cell => {
+		panel.querySelectorAll<HTMLElement>('td.cell[title]').forEach((cell) => {
 			const future = parseIsoDate(cell.title) > today
 			cell.toggleAttribute('data-nmc-future', future)
 			if (future) {
@@ -520,7 +517,9 @@ function setupModifiedFilterCalendar(): void {
 		const target = document.querySelector<HTMLElement>(
 			'.v-popper__popper--shown:has(files-file-list-filter-modified) .v-popper__inner',
 		)
-		if (!target || panel.parentElement === target) return
+		if (!target || panel.parentElement === target) {
+			return
+		}
 
 		target.appendChild(panel)
 		watchCells(panel)
@@ -537,7 +536,9 @@ function setupModifiedFilterCalendar(): void {
 				const room = bottom - popper.getBoundingClientRect().top - 16
 				target.style.maxHeight = `${Math.max(MIN_CALENDAR_POPOVER_HEIGHT, room)}px`
 			}
-			requestAnimationFrame(() => { target.scrollTop = target.scrollHeight })
+			requestAnimationFrame(() => {
+				target.scrollTop = target.scrollHeight
+			})
 		})
 	}
 
@@ -556,8 +557,7 @@ function setupModifiedFilterCalendar(): void {
 	// before vue2-datepicker's own listeners on the input.
 	let lastCommitted = ''
 
-	const isRangeInput = (el: unknown): el is HTMLInputElement =>
-		el instanceof HTMLInputElement && el.matches('.mx-input') && !!el.closest('.v-popper__popper:has(files-file-list-filter-modified)')
+	const isRangeInput = (el: unknown): el is HTMLInputElement => el instanceof HTMLInputElement && el.matches('.mx-input') && !!el.closest('.v-popper__popper:has(files-file-list-filter-modified)')
 
 	const rangeInput = (event: Event): HTMLInputElement | null => isRangeInput(event.target) ? event.target : null
 
@@ -572,9 +572,13 @@ function setupModifiedFilterCalendar(): void {
 
 	const localized = new WeakSet<HTMLInputElement>()
 	const localizeInputs = (): void => {
-		if (!dateSeparator) return
+		if (!dateSeparator) {
+			return
+		}
 		document.querySelectorAll<HTMLInputElement>('.mx-input').forEach((input) => {
-			if (localized.has(input) || !isRangeInput(input)) return
+			if (localized.has(input) || !isRangeInput(input)) {
+				return
+			}
 			localized.add(input)
 			Object.defineProperty(input, 'value', {
 				configurable: true,
@@ -596,12 +600,16 @@ function setupModifiedFilterCalendar(): void {
 
 	const commitInput = (event: Event): void => {
 		const input = rangeInput(event)
-		if (!input) return
+		if (!input) {
+			return
+		}
 
 		const typedIso = toIsoRange(input.value)
-		if (typedIso) setDraft(input, typedIso)
+		if (typedIso) {
+			setDraft(input, typedIso)
+		}
 
-		if ((input.value.match(ISO_DATE) ?? []).some(iso => parseIsoDate(iso) > startOfToday())) {
+		if ((input.value.match(ISO_DATE) ?? []).some((iso) => parseIsoDate(iso) > startOfToday())) {
 			event.stopPropagation()
 			event.preventDefault()
 			setDraft(input, lastCommitted)
@@ -613,12 +621,16 @@ function setupModifiedFilterCalendar(): void {
 
 	document.addEventListener('focus', (event: Event) => {
 		const input = rangeInput(event)
-		if (input) lastCommitted = toIsoRange(input.value) ?? input.value
+		if (input) {
+			lastCommitted = toIsoRange(input.value) ?? input.value
+		}
 	}, true)
 
 	document.addEventListener('change', commitInput, true)
 	document.addEventListener('keydown', (event: KeyboardEvent) => {
-		if (event.key === 'Enter') commitInput(event)
+		if (event.key === 'Enter') {
+			commitInput(event)
+		}
 	}, true)
 }
 
@@ -637,7 +649,11 @@ interface ShareAttribute {
 	value: unknown
 }
 
-/** Mirrors the download checks of the server's `isDownloadable()`. */
+/**
+ * Mirrors the download checks of the server's `isDownloadable()`.
+ *
+ * @param node - The node to inspect.
+ */
 function isDownloadHidden(node: Node): boolean {
 	const hideDownload = node.attributes['hide-download']
 	if (hideDownload === true || hideDownload === 'true') {
@@ -674,10 +690,8 @@ function setupPublicHideDownload(): void {
 	// neither the share attributes nor the share permissions.
 	subscribe('files:list:updated', (event) => {
 		const { contents } = event as { contents: Node[] }
-		const menuIsEmpty = contents.length > 0 && contents.every(node =>
-			isDownloadHidden(node)
-			&& (isSingleFileShare || (node.permissions & WRITE_PERMISSIONS) === 0),
-		)
+		const menuIsEmpty = contents.length > 0 && contents.every((node) => isDownloadHidden(node)
+			&& (isSingleFileShare || (node.permissions & WRITE_PERMISSIONS) === 0))
 		document.body.classList.toggle(PUBLIC_NO_DOWNLOAD_BODY_CLASS, menuIsEmpty)
 	})
 }
@@ -690,7 +704,7 @@ setupPublicHideDownload()
  */
 function setupNarrowFilterChips(): void {
 	const suppressLegacyFilterPopover = (): void => {
-		document.querySelectorAll<HTMLElement>('.v-popper__popper').forEach(popover => {
+		document.querySelectorAll<HTMLElement>('.v-popper__popper').forEach((popover) => {
 			const legacyMenu = popover.querySelector('[role="menu"][aria-labelledby="file-list-filters-menu-trigger"]')
 			if (legacyMenu) {
 				popover.style.visibility = 'hidden'
@@ -702,7 +716,9 @@ function setupNarrowFilterChips(): void {
 
 	const openFilter = (label: string): void => {
 		const trigger = document.querySelector<HTMLElement>('#file-list-filters-menu-trigger')
-		if (!trigger) return
+		if (!trigger) {
+			return
+		}
 
 		trigger.click()
 		const filterPopover = document.querySelector<HTMLElement>('.v-popper__popper--shown')
@@ -713,7 +729,7 @@ function setupNarrowFilterChips(): void {
 		const selectFilter = (): void => {
 			const menu = document.querySelector<HTMLElement>('#file-list-filters-menu-trigger ~ [role="menu"], [role="menu"][aria-labelledby="file-list-filters-menu-trigger"]')
 			const option = Array.from(menu?.querySelectorAll<HTMLElement>('button') ?? [])
-				.find(button => button.textContent?.trim() === label)
+				.find((button) => button.textContent?.trim() === label)
 
 			if (option) {
 				option.click()
@@ -746,7 +762,7 @@ function setupNarrowFilterChips(): void {
 		const trigger = document.querySelector<HTMLElement>('#file-list-filters-menu-trigger')
 		const container = trigger?.closest<HTMLElement>('[data-test-id="files-list-filters"]')
 		if (!trigger || !container) {
-			document.querySelectorAll('[data-nmc-filter-chip]').forEach(chip => chip.remove())
+			document.querySelectorAll('[data-nmc-filter-chip]').forEach((chip) => chip.remove())
 			return
 		}
 
@@ -754,7 +770,7 @@ function setupNarrowFilterChips(): void {
 		trigger.style.position = 'absolute'
 		trigger.style.pointerEvents = 'none'
 		const backLabel = t('files', 'Back to filters')
-		document.querySelectorAll<HTMLElement>('[role="dialog"] button').forEach(button => {
+		document.querySelectorAll<HTMLElement>('[role="dialog"] button').forEach((button) => {
 			if (button.textContent?.trim() === backLabel) {
 				button.remove()
 			}
@@ -806,6 +822,9 @@ const KEYBOARD_MIN_HEIGHT = 120
 // Above this scale the viewport shrinks because of pinch zoom, not a keyboard
 const MAX_TRACKED_SCALE = 1.01
 
+/**
+ *
+ */
 function setupNewNodeDialogKeyboardFix(): void {
 	const viewport = window.visualViewport
 	if (!viewport) {

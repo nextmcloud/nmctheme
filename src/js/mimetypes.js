@@ -1,4 +1,5 @@
 import { generateUrl } from '@nextcloud/router'
+import logger from '../logger.js'
 
 /**
  * Derive icon name from mapped mime type.
@@ -46,12 +47,23 @@ function getThemeIconUrl(mimetype) {
 		return undefined
 	}
 
-	// Resolve aliases supplied by Nextcloud.
+	// Resolve aliases while protecting against cyclic mappings.
+	const aliases = window.OC?.MimeTypeList?.aliases ?? {}
+	const originalMimetype = mimetype
+	const visited = new Set()
+
 	while (
-		window.OC?.MimeTypeList?.aliases !== undefined
-		&& mimetype in window.OC.MimeTypeList.aliases
+		Object.hasOwn(aliases, mimetype)
+		&& typeof aliases[mimetype] === 'string'
+		&& aliases[mimetype] !== ''
 	) {
-		mimetype = window.OC.MimeTypeList.aliases[mimetype]
+		if (visited.has(mimetype)) {
+			mimetype = originalMimetype
+			break
+		}
+
+		visited.add(mimetype)
+		mimetype = aliases[mimetype]
 	}
 
 	// Route all mime type icons through nmctheme.
@@ -100,16 +112,16 @@ function installMimeTypeOverride() {
 	// Fallback if OC.MimeType is non-writable but configurable.
 	if (descriptor.configurable === true) {
 		Object.defineProperty(window.OC, 'MimeType', {
-			...descriptor,
+			configurable: descriptor.configurable,
+			enumerable: descriptor.enumerable,
+			writable: false,
 			value: customMimeType,
-			get: undefined,
-			set: undefined,
 		})
 		return
 	}
 
-	console.warn(
-		'[nmctheme] Unable to override OC.MimeType because the property is read-only',
+	logger.warn(
+		'Unable to override OC.MimeType because the property is read-only',
 	)
 }
 

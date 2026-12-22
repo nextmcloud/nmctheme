@@ -1,4 +1,5 @@
 import fs from 'fs'
+import process from 'node:process'
 
 const SRC = 'node_modules/@telekom-ods/design-tokens/dist/design-tokens.css'
 const DEST = 'css/telekom-design-tokens.ods.css'

@@ -51,4 +51,44 @@ class TemplateAssetsServiceTest extends TestCase {
 			$assets->getStylesheetHeaders('a1b2c3d4'),
 		);
 	}
+
+	public function testComponentStylesheetsAreIncludedWhenRequested(): void {
+		$urlGenerator = $this->createMock(\OCP\IURLGenerator::class);
+
+		$urlGenerator
+			->method('linkTo')
+			->willReturnCallback(
+				static fn (string $app, string $file): string
+					=> '/customapps/' . $app . '/' . $file,
+			);
+
+		$service = new \OCA\NMCTheme\Service\TemplateAssetsService($urlGenerator);
+
+		$headers = $service->getStylesheetHeaders(
+			'12345',
+			includeComponentStyles: true,
+		);
+
+		$this->assertSame(
+			[
+				'/customapps/nmctheme/css/telekom-design-tokens.ods.css?nmcv=12345',
+				'/customapps/nmctheme/css/nmcdefault.css?nmcv=12345',
+				'/customapps/nmctheme/css/nmcstyle.css?nmcv=12345',
+				'/customapps/nmctheme/css/icons.css?nmcv=12345',
+				'/customapps/nmctheme/css/nmctheme-skipactions.css?nmcv=12345',
+				'/customapps/nmctheme/css/nmctheme-filessettings.css?nmcv=12345',
+			],
+			array_column($headers, 'href'),
+		);
+
+		$this->assertSame(
+			array_fill(0, 6, 'stylesheet'),
+			array_column($headers, 'rel'),
+		);
+
+		$this->assertCount(
+			4,
+			$service->getStylesheetHeaders('12345'),
+		);
+	}
 }

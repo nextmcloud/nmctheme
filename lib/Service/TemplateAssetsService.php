@@ -19,6 +19,11 @@ class TemplateAssetsService {
 		'icons.css',
 	];
 
+	private const array COMPONENT_STYLESHEETS = [
+		'nmctheme-skipactions.css',
+		'nmctheme-filessettings.css',
+	];
+
 	/**
 	 * @psalm-api
 	 */
@@ -30,7 +35,10 @@ class TemplateAssetsService {
 	/**
 	 * @return list<array{rel: string, href: string}>
 	 */
-	public function getStylesheetHeaders(string $cacheBuster): array {
+	public function getStylesheetHeaders(
+		string $cacheBuster,
+		bool $includeComponentStyles = false,
+	): array {
 		return array_map(
 			fn (string $style): array => [
 				'rel' => 'stylesheet',
@@ -39,7 +47,9 @@ class TemplateAssetsService {
 					'css/' . $style,
 				) . '?nmcv=' . $cacheBuster,
 			],
-			self::STYLESHEETS,
+			$includeComponentStyles
+				? [...self::STYLESHEETS, ...self::COMPONENT_STYLESHEETS]
+				: self::STYLESHEETS,
 		);
 	}
 }
