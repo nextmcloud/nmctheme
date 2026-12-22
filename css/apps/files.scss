@@ -455,7 +455,6 @@ form.upload-picker.files-list__header-upload-button--narrow {
 	// NC sets `width: var(--button-size) !important` on icon-only buttons
 	button.action-item__menutoggle {
 		--button-size: 40px;
-
 		width: 40px !important;
 		height: 40px !important;
 		min-width: 40px !important;
@@ -982,7 +981,6 @@ form.upload-picker.files-list__header-upload-button--narrow {
 				--row-width: 200px;
 				--row-height: calc(var(--row-width) - var(--half-clickable-area)) !important;
 				--icon-preview-size: calc(var(--row-width) - 1rem);
-			
 				margin: 1rem 0;
     			row-gap: 1rem;
 				grid-template-columns: repeat(auto-fill, var(--row-width));
@@ -1092,7 +1090,6 @@ form.upload-picker.files-list__header-upload-button--narrow {
 									outline: none;
 								}
 						}
-
 						display: grid;
 						flex-direction: column;
 						justify-content: stretch;
@@ -1109,7 +1106,6 @@ form.upload-picker.files-list__header-upload-button--narrow {
 								min-width: 1.5rem;
 								width: 1.5rem !important;
 							}
-
 							right: 0.25rem;
     						bottom: 0;
 					}
@@ -1149,9 +1145,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 								background-repeat: no-repeat;
 								background-size: contain;
 								border: none;
-								height: 44px;
 								margin-top: 0.5rem;
-								width: 44px;
 						}
 					}
 				}

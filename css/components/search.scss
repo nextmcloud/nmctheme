@@ -232,7 +232,6 @@ html[data-nmc-viewport="minimal"] {
             &.action-item__menutoggle {
                 background-color: var(--nmc-ods-blue-primary);
                 color: var(--nmc-color-text-and-icon-black);
-                border-radius: var(--border-radius-element);
                 border: none;
                 border-radius: var(--border-radius-small);
                 height: 28px;
@@ -354,7 +353,6 @@ html[data-nmc-viewport="minimal"] {
             }
 
             @include nmc-search-filters;
-            
             background-color: unset !important;
         }
     }
