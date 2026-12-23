@@ -16,11 +16,13 @@ use OCA\Theming\Util;
 use OCP\AppFramework\Http\Template\PublicTemplateResponse;
 use OCP\AppFramework\Http\Template\SimpleMenuAction;
 use OCP\AppFramework\Http\TemplateResponse;
+use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use OCP\INavigationManager;
 use OCP\IURLGenerator;
+use OCP\IUserSession;
 
 class BeforeTemplateRenderedListener implements IEventListener {
 	private const HELP_URL = 'https://cloud.telekom-dienste.de/hilfe';
@@ -36,18 +38,31 @@ class BeforeTemplateRenderedListener implements IEventListener {
 	private Util $themingUtil;
 	private INavigationManager $navManager;
 	private IL10N $l;
+	private IUserSession $userSession;
+	private IInitialState $initialState;
 
 	public function __construct(
 		IURLGenerator $urlGenerator,
 		ContentSecurityPolicyNonceManager $nonceManager,
 		Util $themingUtil,
 		INavigationManager $navManager,
-		IL10N $l) {
+		IL10N $l,
+		IUserSession $userSession,
+		IInitialState $initialState) {
 		$this->urlGenerator = $urlGenerator;
 		$this->nonceManager = $nonceManager;
 		$this->themingUtil = $themingUtil;
 		$this->navManager = $navManager;
 		$this->l = $l;
+		$this->userSession = $userSession;
+		$this->initialState = $initialState;
+	}
+
+	protected function provideUserEmail(): void {
+		$user = $this->userSession->getUser();
+		if ($user !== null) {
+			$this->initialState->provideInitialState('userEmail', $user->getEMailAddress() ?? '');
+		}
 	}
 
 	/**
@@ -100,6 +115,7 @@ class BeforeTemplateRenderedListener implements IEventListener {
 		if ($response->getRenderAs() === TemplateResponse::RENDER_AS_USER ||
 			 $response->getRenderAs() === TemplateResponse::RENDER_AS_PUBLIC) {
 			$this->fixPhotosAppName();
+			$this->provideUserEmail();
 		}
 
 		if ($response instanceof PublicTemplateResponse) {

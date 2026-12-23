@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import NmcAppMenu from './components/NmcAppMenu.vue'
 import UserMenu from './components/UserMenu.vue'
+import { loadState } from '@nextcloud/initial-state'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 
@@ -26,16 +27,19 @@ const menuItems = [{
 	name: t(app, 'Open Source information'),
 	url: 'https://static.magentacloud.de/licences/webui.htm',
 	target: '_blank',
+	footer: true,
 }, {
 	id: 'data_privacy',
 	name: t(app, 'Data privacy'),
 	url: 'https://static.magentacloud.de/Datenschutz',
 	target: '_blank',
+	footer: true,
 }, {
 	id: 'imprint',
 	name: t(app, 'Imprint'),
 	url: 'https://www.telekom.de/impressum',
 	target: '_blank',
+	footer: true,
 }]
 
 function updateNotificationsLabel() {
@@ -164,6 +168,12 @@ window.addEventListener('DOMContentLoaded', function() {
 		}
 
 		const View = Vue.extend(UserMenu)
-		new View({ propsData: { menuItems } }).$mount('#nmcsettings-menu')
+		new View({
+			propsData: {
+				menuItems,
+				displayName: user,
+				email: loadState('nmctheme', 'userEmail', ''),
+			},
+		}).$mount('#nmcsettings-menu')
 	}
 })
