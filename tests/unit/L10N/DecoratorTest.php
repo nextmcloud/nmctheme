@@ -22,12 +22,17 @@ namespace OCA\NMCTheme\Test\L10N;
 use OCA\NMCTheme\Controller\L10NAppendController;
 use OCA\NMCTheme\L10N\FactoryDecorator;
 use OCP\App\IAppManager;
+use OCP\AppFramework\App;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
 
 class DecoratorTest extends TestCase {
+
+	protected App $app;
+	protected IAppManager $appMgr;
+	protected FactoryDecorator $nmcFactory;
 
 	/** @var string[] */
 	protected array $langFiles;
@@ -45,7 +50,7 @@ class DecoratorTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->app = new \OCP\AppFramework\App('nmctheme');
+		$this->app = new App('nmctheme');
 		$this->appMgr = $this->app->getContainer()->get(IAppManager::class);
 		$this->l10nPath = $this->appMgr->getAppPath('nmctheme') . '/l10n/';
 
@@ -68,8 +73,9 @@ class DecoratorTest extends TestCase {
 
 		$this->languages = array_unique(array_merge($this->shortLangs, $this->longLangs));
 
-		$this->nmcFactory = $this->app->getContainer()->get(IFactory::class);
-		$this->assertInstanceOf(FactoryDecorator::class, $this->nmcFactory);
+		$nmcFactory = $this->app->getContainer()->get(IFactory::class);
+		$this->assertInstanceOf(FactoryDecorator::class, $nmcFactory);
+		$this->nmcFactory = $nmcFactory;
 	}
 
 	/**

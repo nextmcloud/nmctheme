@@ -43,6 +43,9 @@ class NMCThemesServiceTestCase extends TestCase {
 
 	/** @var IUserSession */
 	protected $userSession;
+
+	protected IUser&MockObject $user;
+
 	/** @var IConfig */
 	protected $config;
 
