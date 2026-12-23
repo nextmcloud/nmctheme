@@ -12,27 +12,6 @@
         margin-top: 8px;
         overflow-x: hidden;
 
-        li:has(a#profile),
-        li:has(a#admin_settings),
-        li:has(a#settings_administration),
-        li:has(a#core_apps),
-        li:has(a#appstore),
-        li:has(a#core_users) {
-            order: 2;
-        }
-
-        li#nmc_welcome_popup-about {
-            order: 1;
-        }
-
-        li:has(a#logout) {
-            order: 3;
-        }
-
-        li:has(a#profile) {
-            display: none;
-        }
-
         ul {
             width: 100%;
             padding: 16px 24px;
@@ -40,75 +19,7 @@
             box-sizing: border-box;
             overflow-x: hidden;
 
-            li.menu-entry {
-                width: 100%;
-                padding: 2px 0;
-                margin: 0;
-                box-sizing: border-box;
-
-                a, button {
-                    position: relative;
-                    width: 100%;
-                    box-sizing: border-box;
-                    display: flex;
-                    align-items: center;
-                    padding: 11px 16px 11px 44px;
-                    min-height: 44px;
-                    border-radius: 6px;
-                    transition: background-color 0.15s ease;
-
-                    &:hover {
-                        background-color: var(--color-background-hover) !important;
-                    }
-
-                    &::after {
-                        content: "";
-                        display: block;
-                        position: absolute;
-                        top: 50%;
-                        inset-inline-start: 2px;
-                        transform: translateY(-50%);
-                        height: 40px;
-                        width: 40px;
-                        background-repeat: no-repeat;
-                        background-position: center;
-                        background-size: 24px 24px;
-                    }
-
-                    img {
-                        display: none;
-                    }
-                }
-
-                &#settings>a::after {
-                    background-image: var(--icon-settings-dark);
-                }
-
-                &#help>a::after {
-                    background-image: var(--icon-help-dark);
-                }
-
-                &#customer_center>a::after {
-                    background-image: var(--icon-customercenter-dark);
-                }
-
-                &#open_source>a::after {
-                    background-image: var(--icon-open-source-dark);
-                }
-
-                &#data_privacy>a::after {
-                    background-image: var(--icon-data-privacy-dark);
-                }
-
-                &#imprint>a::after {
-                    background-image: var(--icon-imprint-dark);
-                }
-
-                &#nmc_welcome_popup-about>a::after {
-                    background-image: var(--icon-news-dark);
-                }
-            }
-
+            li.menu-entry,
             li.account-menu-entry,
             li.list-item__wrapper {
                 width: 100%;
@@ -122,7 +33,8 @@
                     box-sizing: border-box;
                     display: flex;
                     align-items: center;
-                    padding: 11px 16px 11px 44px;
+                    padding-block: 11px;
+                    padding-inline: 44px 16px;
                     min-height: 44px;
                     border-radius: 6px;
                     transition: background-color 0.15s ease;
@@ -149,7 +61,46 @@
                         display: none;
                     }
                 }
+            }
 
+            li.menu-entry {
+                &#settings > a::after,
+                &[data-nmc-menu-entry="settings"] > a::after {
+                    background-image: var(--icon-settings-dark);
+                }
+
+                &#help > a::after,
+                &[data-nmc-menu-entry="help"] > a::after {
+                    background-image: var(--icon-help-dark);
+                }
+
+                &#customer_center > a::after,
+                &[data-nmc-menu-entry="customer_center"] > a::after {
+                    background-image: var(--icon-customercenter-dark);
+                }
+
+                &#open_source > a::after,
+                &[data-nmc-menu-entry="open_source"] > a::after {
+                    background-image: var(--icon-open-source-dark);
+                }
+
+                &#data_privacy > a::after,
+                &[data-nmc-menu-entry="data_privacy"] > a::after {
+                    background-image: var(--icon-data-privacy-dark);
+                }
+
+                &#imprint > a::after,
+                &[data-nmc-menu-entry="imprint"] > a::after {
+                    background-image: var(--icon-imprint-dark);
+                }
+
+                &#nmc_welcome_popup-about>a::after {
+                    background-image: var(--icon-news-dark);
+                }
+            }
+
+            li.account-menu-entry,
+            li.list-item__wrapper {
                 &>.list-item {
                     --list-item-height: auto;
                     --list-item-padding: 0px;
@@ -200,6 +151,189 @@
                             background-image: var(--icon-news-dark);
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+#public-page-menu {
+    .header-menu__wrapper {
+        li:has(a#profile),
+        li:has(a#admin_settings),
+        li:has(a#settings_administration),
+        li:has(a#core_apps),
+        li:has(a#appstore),
+        li:has(a#core_users) {
+            order: 2;
+        }
+
+        li#nmc_welcome_popup-about {
+            order: 1;
+        }
+
+        li:has(a#logout) {
+            order: 3;
+        }
+
+        li:has(a#profile) {
+            display: none;
+        }
+    }
+}
+
+// Authenticated MagentaCLOUD account menu.
+#user-menu {
+    .header-menu__wrapper {
+        border-radius: var(--border-radius-large);
+        inline-size: min(350px, calc(100vw - 16px));
+        max-inline-size: calc(100vw - 16px);
+        min-inline-size: 0;
+        box-sizing: border-box;
+
+        ul.account-menu__list {
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+
+            > li.menu-entry,
+            > li.account-menu-entry,
+            > li.list-item__wrapper {
+                padding: 4px 8px;
+            }
+
+            > li.menu-header {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                padding: 0 0 16px;
+                margin: 0;
+                list-style: none;
+                overflow-wrap: anywhere;
+
+                .menu-header__name {
+                    font-size: 1.25rem;
+                    font-weight: 700;
+                    line-height: 1.3;
+                    color: var(--color-main-text);
+                }
+
+                .menu-header__email {
+                    font-size: 1rem;
+                    line-height: 1.4;
+                    color: var(--color-text-maxcontrast);
+                }
+            }
+
+            // The custom identity header replaces the native profile entry.
+            > li:is(#profile, :has(#profile)) {
+                display: none;
+            }
+
+            // These native entries are replaced by the MagentaCLOUD
+            // navigation and account menu configuration.
+            > li:has(a#accessibility_settings),
+            > li:has(a#settings_personal),
+            > li:has(a#help) {
+                display: none;
+            }
+
+            // The status app can inject a wrapper with an inline display
+            // style into the native account menu.
+            > div:has(li[class*="userStatusMenuItem"]) {
+                display: none !important;
+            }
+
+            > li.menu-entry > a {
+                overflow-wrap: anywhere;
+            }
+
+            > li:has(a#logout) {
+                inline-size: fit-content;
+                max-inline-size: 100%;
+                align-self: flex-start;
+                margin-block-start: 16px;
+                padding: 0;
+
+                > .list-item {
+                    border-radius: var(--border-radius-pill);
+                    background-color: var(--nmc-ods-blue-primary);
+                    transition: background-color 0.15s ease;
+
+                    &:hover,
+                    &:has(:focus-visible) {
+                        background-color: color-mix(
+                            in srgb,
+                            var(--nmc-ods-blue-primary) 60%,
+                            var(--nmc-ods-blue-hover)
+                        );
+                    }
+
+                    &:has(a#logout:active) {
+                        background-color: var(--nmc-ods-blue-pressed);
+                    }
+
+                    a#logout {
+                        border-radius: var(--border-radius-pill);
+                        font-weight: 600;
+                        padding-inline: 52px 20px;
+                        inline-size: fit-content;
+                        min-inline-size: 0;
+                        color: var(--nmc-color-text-and-icon-black);
+
+                        &::after {
+                            inset-inline-start: 10px;
+                            filter: brightness(0);
+                        }
+
+                        &:hover {
+                            background-color: transparent !important;
+                        }
+
+                        &:focus-visible {
+                            outline: 2px solid var(--nmc-color-text-and-icon-black);
+                            outline-offset: -2px;
+                        }
+
+                        .list-item-content__name {
+                            min-inline-size: 0;
+                            color: inherit;
+                        }
+                    }
+                }
+            }
+
+            > li.menu-entry--footer {
+                padding: 0;
+
+                a {
+                    min-height: 32px;
+                    padding: 8px 0;
+                    border-radius: 0;
+                    font-size: 0.75rem;
+                    line-height: 1.4;
+                    color: var(--color-text-maxcontrast);
+
+                    &::after {
+                        display: none;
+                    }
+
+                    &:hover,
+                    &:focus-visible {
+                        background-color: transparent !important;
+                        text-decoration: underline;
+                    }
+
+                    &:focus-visible {
+                        outline: 2px solid var(--color-main-text);
+                        outline-offset: -2px;
+                    }
+                }
+
+                &.menu-entry--footer-start {
+                    margin-block-start: 16px;
+                    padding-block-start: 8px;
+                    border-block-start: 1px solid var(--color-border);
                 }
             }
         }

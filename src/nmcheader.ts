@@ -1,80 +1,119 @@
+import type { UserMenuItem } from './utils/userMenu.ts'
+
+import { subscribe } from '@nextcloud/event-bus'
+import { loadState } from '@nextcloud/initial-state'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { createApp } from 'vue'
 import NmcAppMenu from './components/NmcAppMenu.vue'
+import { enhanceUserMenu } from './utils/userMenu.ts'
 
 const app = 'nmctheme'
 
-const menuItems = [{
+const menuItems: UserMenuItem[] = [{
 	id: 'settings',
+	section: 'main',
 	name: t(app, 'Account settings'),
 	url: generateUrl('/settings/user/account'),
 	target: '_self',
 }, {
 	id: 'help',
+	section: 'main',
 	name: t(app, 'Faq'),
 	url: 'https://cloud.telekom-dienste.de/hilfe',
 	target: '_blank',
 }, {
 	id: 'customer_center',
+	section: 'main',
 	name: t(app, 'Customer center'),
 	url: 'https://www.telekom.de/mein-kundencenter',
 	target: '_blank',
 }, {
 	id: 'open_source',
+	section: 'footer',
 	name: t(app, 'Open Source information'),
 	url: 'https://static.magentacloud.de/licences/webui.htm',
 	target: '_blank',
 }, {
 	id: 'data_privacy',
+	section: 'footer',
 	name: t(app, 'Data privacy'),
 	url: 'https://static.magentacloud.de/Datenschutz',
 	target: '_blank',
 }, {
 	id: 'imprint',
+	section: 'footer',
 	name: t(app, 'Imprint'),
 	url: 'https://www.telekom.de/impressum',
 	target: '_blank',
 }]
 
 /**
+ * Enhance the native Nextcloud account menu.
  *
- * @param userMenu - The user menu containing the custom entries.
+ * @param head - The document head containing the current user information.
  */
-function addUserMenuItems(userMenu: Element) {
-	if (userMenu.querySelector('[data-nmc-menu-entry]')) {
+function initializeUserMenu(head: HTMLHeadElement) {
+	const headerEnd = document.querySelector('#header .header-end')
+	const initialDisplayName = head.getAttribute('data-user-displayname')
+
+	if (headerEnd === null || initialDisplayName === null) {
 		return
 	}
 
-	const fragment = document.createDocumentFragment()
+	let displayName = initialDisplayName
+	const email = loadState<string>(app, 'userEmail', '')
+	const opensInNewTabLabel = t(app, 'opens in new tab')
 
-	for (const item of menuItems) {
-		const entry = document.createElement('li')
-		entry.id = item.id
-		entry.className = 'menu-entry'
-		entry.dataset.nmcMenuEntry = 'true'
+	const updateMenu = () => {
+		const root = document.querySelector('#user-menu')
+		const button = root?.querySelector(':scope > button')
 
-		const link = document.createElement('a')
-		link.href = item.url
-		link.target = item.target
+		if (button) {
+			let label = button.querySelector<HTMLElement>('[data-nmc-user-label]')
 
-		if (item.target === '_blank') {
-			link.rel = 'noopener noreferrer'
-			link.setAttribute(
-				'aria-label',
-				item.name + ', ' + t(app, 'opens in new tab'),
-			)
+			if (label === null) {
+				label = document.createElement('span')
+				label.className = 'button-vue__label'
+				label.dataset.nmcUserLabel = 'true'
+				button.appendChild(label)
+			}
+
+			if (label.textContent !== displayName) {
+				label.textContent = displayName
+			}
 		}
 
-		const label = document.createElement('span')
-		label.textContent = item.name
+		const menu = document.querySelector<HTMLUListElement>(
+			'#header-menu-user-menu ul.account-menu__list',
+		) ?? root?.querySelector<HTMLUListElement>('ul.account-menu__list')
 
-		link.appendChild(label)
-		entry.appendChild(link)
-		fragment.appendChild(entry)
+		if (menu) {
+			enhanceUserMenu(
+				menu,
+				menuItems,
+				{ displayName, email },
+				opensInNewTabLabel,
+			)
+		}
 	}
 
-	userMenu.prepend(fragment)
+	updateMenu()
+
+	const observer = new MutationObserver(updateMenu)
+	observer.observe(headerEnd, {
+		childList: true,
+		subtree: true,
+	})
+
+	subscribe('core:user-menu:mounted', updateMenu)
+
+	subscribe('settings:display-name:updated', (name: unknown) => {
+		if (typeof name === 'string' && name !== displayName) {
+			displayName = name
+			updateMenu()
+		}
+	})
 }
 
 /**
@@ -177,14 +216,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
 	const head = document.querySelector('head')
 	if (head !== null) {
-		const user = head.getAttribute('data-user-displayname')
-		const menuButton = document.querySelector('#user-menu > button')
-		if (menuButton !== null && user !== null) {
-			const username = document.createElement('span')
-			username.className = 'button-vue__label'
-			username.innerText = user
-			menuButton.appendChild(username)
-		}
+		initializeUserMenu(head)
 
 		const searchButton = document.querySelector('#unified-search > button')
 		if (searchButton !== null) {
@@ -207,12 +239,6 @@ window.addEventListener('DOMContentLoaded', function() {
 				childList: true,
 				subtree: true,
 			})
-		}
-
-		const userMenu = document.querySelector('#header-menu-user-menu .header-menu__content ul')
-
-		if (userMenu !== null) {
-			addUserMenuItems(userMenu)
 		}
 	}
 })
