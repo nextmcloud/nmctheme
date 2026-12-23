@@ -1,0 +1,78 @@
+name: Psalm
+
+on:
+  pull_request:
+
+  push:
+    branches:
+      - main
+      - master
+      - 'stable*'
+    tags:
+      - 'nmc*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: psalm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  psalm:
+    name: Psalm (PHP 8.3, Nextcloud 35)
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Nextcloud server
+        uses: actions/checkout@v6
+        with:
+          repository: nextcloud/server
+          ref: stable35
+          submodules: true
+          persist-credentials: false
+
+      - name: Checkout nmctheme
+        uses: actions/checkout@v6
+        with:
+          path: apps/nmctheme
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, filter, json, libxml, mbstring, phar, simplexml, tokenizer, xml, xmlwriter
+          tools: composer:v2
+          coverage: none
+          ini-file: development
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Show runtime versions
+        run: |
+          php --version
+          composer --version
+          git log -1 --oneline
+
+      - name: Verify Nextcloud source dependencies
+        run: |
+          test -d lib/public
+          test -d lib/private
+          test -d apps/theming/lib
+          test -d 3rdparty/symfony/console
+          test -f lib/OC.php
+          test -f core/ResponseDefinitions.php
+
+      - name: Install nmctheme dependencies
+        working-directory: apps/nmctheme
+        run: |
+          composer validate --strict
+          composer install --prefer-dist --no-interaction --no-progress
+          composer check-platform-reqs
+
+      - name: Run Psalm static analysis
+        working-directory: apps/nmctheme
+        run: composer run psalm

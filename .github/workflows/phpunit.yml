@@ -1,0 +1,117 @@
+name: PHPUnit
+
+on:
+  pull_request:
+
+  push:
+    branches:
+      - main
+      - master
+      - 'stable*'
+    tags:
+      - 'nmc*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phpunit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpunit:
+    name: PHPUnit (${{ matrix.php-versions }}, ${{ matrix.server-versions }})
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php-versions: ['8.3', '8.4', '8.5']
+        server-versions: ['stable35']
+
+    steps:
+      - name: Checkout Nextcloud server
+        uses: actions/checkout@v6
+        with:
+          repository: nextcloud/server
+          ref: ${{ matrix.server-versions }}
+          submodules: true
+          persist-credentials: false
+
+      - name: Checkout nmctheme
+        uses: actions/checkout@v6
+        with:
+          path: apps/nmctheme
+          persist-credentials: false
+
+      - name: Set up PHP ${{ matrix.php-versions }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-versions }}
+          extensions: bz2, ctype, curl, dom, exif, fileinfo, filter, gd, iconv, intl, json, libxml, mbstring, openssl, pcntl, phar, posix, session, simplexml, sqlite3, pdo_sqlite, tokenizer, xml, xmlreader, xmlwriter, zip, zlib
+          tools: composer:v2
+          coverage: none
+          ini-file: development
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Show runtime versions
+        run: |
+          php --version
+          composer --version
+          git log -1 --oneline
+
+      - name: Verify Nextcloud dependencies
+        run: |
+          test -f tests/bootstrap.php
+          test -f 3rdparty/autoload.php
+          test -d apps/theming/lib
+
+      - name: Install nmctheme dependencies
+        working-directory: apps/nmctheme
+        run: |
+          composer validate --strict
+          composer install --prefer-dist --no-interaction --no-progress
+          composer check-platform-reqs
+
+      - name: Install Nextcloud
+        run: |
+          php occ maintenance:install \
+            --database=sqlite \
+            --database-name=nextcloud \
+            --admin-user=ci-admin \
+            --admin-pass=ci-only-password \
+            --data-dir="$RUNNER_TEMP/nmctheme-data"
+
+      - name: Enable nmctheme
+        run: php occ app:enable nmctheme
+
+      - name: Show Nextcloud status
+        run: php occ status
+
+      - name: Run PHPUnit tests
+        working-directory: apps/nmctheme
+        run: composer run test:unit
+
+  summary:
+    name: phpunit-summary
+
+    permissions:
+      contents: none
+
+    runs-on: ubuntu-latest
+    needs: phpunit
+
+    if: always()
+
+    steps:
+      - name: Summary status
+        env:
+          RESULT: ${{ needs.phpunit.result }}
+        run: |
+          if [ "$RESULT" != "success" ]; then
+            echo "::error::PHPUnit checks did not complete successfully: $RESULT"
+            exit 1
+          fi
