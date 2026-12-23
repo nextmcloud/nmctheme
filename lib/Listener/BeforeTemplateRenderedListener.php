@@ -14,6 +14,7 @@ namespace OCA\NMCTheme\Listener;
 
 use OC\Security\CSP\ContentSecurityPolicyNonceManager;
 use OCA\NMCTheme\Service\TemplateAssetsService;
+use OCA\NMCTheme\Service\UserMenuInitialStateService;
 use OCA\Theming\Util;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\Template\PublicTemplateResponse;
@@ -47,6 +48,7 @@ class BeforeTemplateRenderedListener implements IEventListener {
 		private readonly INavigationManager $navManager,
 		private readonly IL10N $l,
 		private readonly TemplateAssetsService $assets,
+		private readonly UserMenuInitialStateService $userMenuState,
 	) {
 	}
 
@@ -108,6 +110,8 @@ class BeforeTemplateRenderedListener implements IEventListener {
 		}
 
 		$response = $event->getResponse();
+
+		$this->userMenuState->provideFor($response);
 
 		// FIXME as long as photos app has photos as internal label and appname label
 		if ($response->getRenderAs() === TemplateResponse::RENDER_AS_USER

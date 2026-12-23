@@ -439,9 +439,9 @@ header {
 			}
 
 
-			//adapted functional menu styles to user menu for uniformity
+			// The account menu wrapper defines the responsive width.
 			.header-menu__content {
-				width: 350px !important;
+				width: 100% !important;
 			}
 
 			button {
