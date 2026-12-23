@@ -1,7 +1,8 @@
-import path from 'path'
-// we follow the implementation of Nextcloud in trouble with eslint, so ignore warning
-import * as sass from 'sass' // eslint-disable-line n/no-unpublished-import
 import fs from 'fs'
+import { Buffer } from 'node:buffer'
+import process from 'node:process'
+import path from 'path'
+import * as sass from 'sass'
 import { fileURLToPath } from 'url'
 
 // TODO ----- this part is copied from nextcloud/server/core/src/icons.js
@@ -25,9 +26,14 @@ const colors = {
 
 const COLOR_VALUE_RE = '(?:#[0-9a-f]{3,6}|black|white)'
 
-const colorSvg = function(svg = '', color = '000') {
+/**
+ *
+ * @param {string} svg - The SVG markup to recolor.
+ * @param {string} color - The hexadecimal color value.
+ */
+function colorSvg(svg = '', color = '000') {
 	if (!/^[0-9a-f]{3,6}$/i.test(color)) {
-		console.warn(color, 'does not match the required format')
+		process.stderr.write(`${color} does not match the required format\n`)
 		color = '000'
 	}
 
@@ -50,9 +56,14 @@ const colorSvg = function(svg = '', color = '000') {
 	return svg
 }
 
-const generateVariablesAliases = function(variables, invert = false) {
+/**
+ *
+ * @param {Record<string, string>} variables - Generated icon variables.
+ * @param {boolean} invert - Whether to invert light and dark aliases.
+ */
+function generateVariablesAliases(variables, invert = false) {
 	let css = ''
-	Object.keys(variables).forEach(variable => {
+	Object.keys(variables).forEach((variable) => {
 		if (variable.indexOf('original-') !== -1) {
 			let finalVariable = variable.replace('original-', '')
 			if (invert) {
@@ -128,7 +139,7 @@ const icons = {
 	'play-video': path.join(__dirname, '../img', 'icons', 'play-video.svg'),
 	external: path.join(__dirname, '../img', 'actions', 'copy-paste.svg'),
 	attachment: path.join(__dirname, '../img', 'actions', 'attachment.svg'),
-	edit: path.join(__dirname, '../img', 'email', 'edit.svg'),
+	edit: path.join(__dirname, '../img', 'actions', 'edit.svg'),
 	'mail-opened': path.join(__dirname, '../img', 'email', 'opened.svg'),
 	'auto-login': path.join(__dirname, '../img', 'actions', 'auto-login.svg'),
 	warning: path.join(__dirname, '../img', 'settings', 'warning.svg'),
@@ -201,7 +212,6 @@ const icons = {
 	'create-folder': path.join(__dirname, '../img', 'actions', 'create-folder.svg'),
 	'left-condensed': path.join(__dirname, '../img', 'actions', 'left-condensed.svg'),
 	'right-condensed': path.join(__dirname, '../img', 'actions', 'right-condensed.svg'),
-	'edit': path.join(__dirname, '../img', 'actions', 'edit.svg'),
 	'zoom-in': path.join(__dirname, '../img', 'actions', 'zoom-in.svg'),
 	'zoom-out': path.join(__dirname, '../img', 'actions', 'zoom-out.svg'),
 }
@@ -254,7 +264,7 @@ const iconsColor = {
 }
 
 let css = ''
-Object.keys(icons).forEach(icon => {
+Object.keys(icons).forEach((icon) => {
 	const path = icons[icon]
 
 	const svg = fs.readFileSync(path, 'utf8')
@@ -265,7 +275,7 @@ Object.keys(icons).forEach(icon => {
 	variables[`--original-icon-${icon}-white`] = Buffer.from(whiteSvg, 'utf-8').toString('base64')
 })
 
-Object.keys(iconsColor).forEach(icon => {
+Object.keys(iconsColor).forEach((icon) => {
 	const { path, color } = iconsColor[icon]
 
 	const svg = fs.readFileSync(path, 'utf8')
@@ -274,7 +284,7 @@ Object.keys(iconsColor).forEach(icon => {
 })
 
 css += ':root {'
-Object.keys(variables).forEach(variable => {
+Object.keys(variables).forEach((variable) => {
 	const data = variables[variable]
 	css += `${variable}: url(data:image/svg+xml;base64,${data});`
 })

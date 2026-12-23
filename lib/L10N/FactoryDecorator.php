@@ -9,6 +9,7 @@ declare(strict_types=1);
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 namespace OCA\NMCTheme\L10N;
 
 use OC\L10N\Factory;
@@ -19,6 +20,7 @@ use OCP\IConfig;
 use OCP\IUser;
 use OCP\L10N\IFactory;
 use OCP\L10N\ILanguageIterator;
+use Psr\Log\LoggerInterface;
 
 class LanguageIteratorDecorator implements ILanguageIterator {
 	private ILanguageIterator $decorated;
@@ -34,10 +36,12 @@ class LanguageIteratorDecorator implements ILanguageIterator {
 		$this->supported_locales = $supported_locales;
 	}
 
+	#[\Override]
 	public function rewind(): void {
 		$this->decorated->rewind();
 	}
 
+	#[\Override]
 	public function current(): string {
 		$locale = $this->decorated->current();
 
@@ -48,14 +52,17 @@ class LanguageIteratorDecorator implements ILanguageIterator {
 		return 'en';
 	}
 
+	#[\Override]
 	public function next(): void {
 		$this->decorated->next();
 	}
 
+	#[\Override]
 	public function key(): int {
 		return $this->decorated->key();
 	}
 
+	#[\Override]
 	public function valid(): bool {
 		return $this->decorated->valid();
 	}
@@ -73,16 +80,30 @@ class FactoryDecorator implements IFactory {
 	 * It invalidates the instances from the decorated factory,
 	 * but the instances are only referenced in get() anyway.
 	 *
-	 * @var string[][][] Translation matrix in the form
-	 *                   translations[$lang][$app][$msg] => $translation
+	 * @var array<string, array<string, array<string, L10N>>>
 	 */
 	protected array $instances = [];
 
 	/**
-	 * @var string[][][] Translation matrix in the form
-	 *                   overrides[$lang][$app][$msg] => $translation
+	 * @var array<string, array<string, array<string, string|string[]>>> Translation matrix in the form
+	 *                                                                   overrides[$lang][$app][$msg] => $translation
 	 */
 	protected array $overrides = [];
+
+	/**
+	 * @var array<string, array<string, string>>
+	 */
+	private array $overridePluralForms = [];
+
+	/**
+	 * Cached translation catalogs by language and app.
+	 */
+	private array $catalogs = [];
+
+	/**
+	 * @var array<string, list<string>>|null
+	 */
+	private ?array $overrideLanguages = null;
 
 	/**
 	 * NMCTheme restricts the available locales and translations
@@ -97,6 +118,7 @@ class FactoryDecorator implements IFactory {
 		Factory $decoratedFactory,
 		IAppManager $appManager,
 		string $serverRoot,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->config = $config;
 		$this->decoratedFactory = $decoratedFactory;
@@ -107,10 +129,13 @@ class FactoryDecorator implements IFactory {
 		$supportedLocales = $this->config->getSystemValue('nmc_supported_locales', false);
 		if (is_array($supportedLocales)) {
 			// the default en must be always supported
-			$this->supported_locales = array_unique(array_merge($supportedLocales, ['en_GB']));
+			$this->supported_locales = array_unique(array_merge($supportedLocales, ['en', 'en_GB']));
 		}
 	}
 
+	/**
+	 * @psalm-api
+	 */
 	public function getDecorated(): Factory {
 		return $this->decoratedFactory;
 	}
@@ -239,48 +264,114 @@ class FactoryDecorator implements IFactory {
 	}
 
 	/**
-	 * @param string $app
+	 * @param string|null $app
 	 * @param string $lang
-	 * @return array<string,string>
+	 * @return array<string, string|string[]>
 	 */
 	public function getTranslationsForApp($app, $lang): array {
-		// if language is not supported - no translations
-		if (!$this->isSupportedLocale((string)$lang)) {
-			return [];
+		return $this->getTranslationCatalog(
+			$app ?? 'core',
+			$lang,
+		)['translations'];
+	}
+
+	/**
+	 * Return the effective translation catalog for an app.
+	 *
+	 * @return array{
+	 *     translations: array<string, string|string[]>,
+	 *     pluralForm: string
+	 * }
+	 */
+	public function getTranslationCatalog(string $app, string $lang): array {
+		$app = $app === '' ? 'core' : $app;
+
+		$catalog = [
+			'translations' => [],
+			'pluralForm' => 'nplurals=2; plural=(n != 1);',
+		];
+
+		if (
+			!$this->isSupportedLocale($lang)
+			|| !preg_match('/\A[a-zA-Z0-9_-]+\z/', $app)
+			|| !preg_match('/\A[a-zA-Z0-9_@-]+\z/', $lang)
+			|| $app !== $this->appManager->cleanAppId($app)
+		) {
+			return $catalog;
 		}
 
-		$translations = [];
+		if (isset($this->catalogs[$lang][$app])) {
+			return $this->catalogs[$lang][$app];
+		}
 
-		// Resolve translation files locally instead of accessing
-		// the private method of the decorated factory.
-		$l10nFilenames = $this->getL10nFilesForApp($app, $lang);
+		$files = $this->getL10nFilesForApp($app, $lang);
 
-		foreach ($l10nFilenames as $filename) {
-			$json = json_decode(file_get_contents($filename), true);
-			if (!\is_array($json)) {
-				$jsonError = json_last_error();
-				\OC::$server->getLogger()->warning("Failed to load $filename - json error code: $jsonError", ['app' => 'l10n']);
-			} else {
-				if (array_key_exists('translations', $json)) {
-					$translations = array_merge($translations, $json['translations']);
+		if ($files === []) {
+			$baseLanguage = explode('_', $lang, 2)[0];
+
+			if ($baseLanguage !== $lang) {
+				$files = $this->getL10nFilesForApp(
+					$app,
+					$baseLanguage,
+				);
+			}
+		}
+
+		foreach ($files as $filename) {
+			$content = file_get_contents($filename);
+			$json = $content === false
+				? null
+				: json_decode($content, true);
+
+			if (!is_array($json)) {
+				$this->logger->warning(
+					'Failed to load translation catalog: ' . $filename,
+					['app' => 'l10n'],
+				);
+				continue;
+			}
+
+			if (is_array($json['translations'] ?? null)) {
+				$catalog['translations'] = array_merge(
+					$catalog['translations'],
+					$json['translations'],
+				);
+
+				if (
+					is_string($json['pluralForm'] ?? null)
+					&& $json['pluralForm'] !== ''
+				) {
+					$catalog['pluralForm'] = $json['pluralForm'];
 				}
 			}
 		}
 
-		// lazy load theme overrides map once
-		if (!isset($this->overrides[$lang])) {
-			$this->overrides[$lang] = $this->getOverrides($lang);
+		$overrides = $this->getOverrides($lang)[$app] ?? [];
+
+		$catalog['translations'] = array_merge(
+			$catalog['translations'],
+			$overrides,
+		);
+
+		if (
+			$overrides !== []
+			&& isset($this->overridePluralForms[$lang][$app])
+		) {
+			$catalog['pluralForm'] = $this->overridePluralForms[$lang][$app];
 		}
 
-		$overrides = $this->overrides[$lang][$app] ?? [];
-		return array_merge($translations, $overrides);
+		return $this->catalogs[$lang][$app] = $catalog;
 	}
 
 	/**
 	 * @param string $lang
-	 * @return array<string,array<string,string>>
+	 * @return array<string, array<string, string|string[]>>
 	 */
 	public function getOverrides($lang): array {
+		if (isset($this->overrides[$lang])) {
+			return $this->overrides[$lang];
+		}
+
 		$overrides = [];
 
 		// Resolve NMCTheme translation files locally.
@@ -288,10 +379,13 @@ class FactoryDecorator implements IFactory {
 
 		if (!empty($l10nFilenames)) {
 			$filename = $l10nFilenames[0];
-			$json = json_decode(file_get_contents($filename), true);
+			$content = file_get_contents($filename);
+			$json = $content === false
+				? null
+				: json_decode($content, true);
 			if (!\is_array($json)) {
 				$jsonError = json_last_error() . '-' . json_last_error_msg();
-				\OC::$server->getLogger()->warning("Failed to load $filename - json error: $jsonError", ['app' => 'l10n']);
+				$this->logger->warning("Failed to load $filename - json error: $jsonError", ['app' => 'l10n']);
 			} else {
 				$overrides = $json;
 			}
@@ -300,17 +394,27 @@ class FactoryDecorator implements IFactory {
 		foreach ($overrides as $app => $appOverride) {
 			if (is_array($appOverride) && isset($appOverride['translations']) && is_array($appOverride['translations'])) {
 				$overrides[$app] = $appOverride['translations'];
+
+				$pluralForm = $appOverride['pluralForm'] ?? null;
+
+				if (is_string($pluralForm) && $pluralForm !== '') {
+					$this->overridePluralForms[$lang][$app] = $pluralForm;
+				}
 			} else {
 				$overrides[$app] = [];
 			}
 		}
 
-		return $overrides;
+		return $this->overrides[$lang] = $overrides;
 	}
 
 	/**
+	 * @param string $app
+	 * @param string|null $lang
+	 * @param string|null $locale
 	 * @return \OCP\IL10N
 	 */
+	#[\Override]
 	public function get($app, $lang = null, $locale = null) {
 		return new LazyL10N(function () use ($app, $lang, $locale) {
 			$app = $this->appManager->cleanAppId($app);
@@ -337,10 +441,10 @@ class FactoryDecorator implements IFactory {
 				$locale = $this->findLocale($lang);
 			}
 
-			if (!isset($this->instances[$lang][$app])) {
+			if (!isset($this->instances[$lang][$app][$locale])) {
 				$translations = $this->getTranslationsForApp($app, $lang);
 
-				$this->instances[$lang][$app] = new L10N(
+				$this->instances[$lang][$app][$locale] = new L10N(
 					$this,
 					$app,
 					$lang,
@@ -349,7 +453,7 @@ class FactoryDecorator implements IFactory {
 				);
 			}
 
-			return $this->instances[$lang][$app];
+			return $this->instances[$lang][$app][$locale];
 		});
 	}
 
@@ -361,74 +465,139 @@ class FactoryDecorator implements IFactory {
 			return false;
 		}
 
-		$this->overrides[$lang] ??= $this->getOverrides($lang);
-
-		return !empty($this->overrides[$lang][$app]);
+		return ($this->getOverrides($lang)[$app] ?? []) !== [];
 	}
 
+	#[\Override]
 	public function findLanguage(?string $appId = null): string {
 		$language = $this->filterLocale(
-			$this->decoratedFactory->findLanguage($appId)
+			$this->decoratedFactory->findLanguage($appId),
 		);
 
-		// Preserve the original language selection for existing translations.
-		if ($appId === null || $appId === '' || $language !== 'en') {
-			return $language;
-		}
-
-		// Only extend language selection for apps without non-English
-		// translations of their own.
-		$availableLanguages = $this->decoratedFactory->findAvailableLanguages($appId);
-
-		if (array_diff($availableLanguages, ['en']) !== []) {
+		if ($appId === null || $appId === '' || $appId === 'core') {
 			return $language;
 		}
 
 		$preferredLanguage = $this->filterLocale(
-			$this->decoratedFactory->findLanguage('core')
+			$this->decoratedFactory->findLanguage('core'),
 		);
 
-		if ($this->hasOverrides($appId, $preferredLanguage)) {
-			return $preferredLanguage;
+		return $this->resolveOverrideLanguage(
+			$appId,
+			$language,
+			$preferredLanguage,
+		);
+	}
+
+	#[\Override]
+	public function findGenericLanguage(?string $appId = null): string {
+		$language = $this->filterLocale(
+			$this->decoratedFactory->findGenericLanguage($appId),
+		);
+
+		if ($appId === null || $appId === '' || $appId === 'core') {
+			return $language;
 		}
 
-		return $language;
+		$preferredLanguage = $this->filterLocale(
+			$this->decoratedFactory->findGenericLanguage('core'),
+		);
+
+		return $this->resolveOverrideLanguage(
+			$appId,
+			$language,
+			$preferredLanguage,
+		);
 	}
 
-	public function findGenericLanguage(?string $appId = null): string {
-		return $this->filterLocale($this->decoratedFactory->findGenericLanguage($appId));
-	}
-
+	#[\Override]
 	public function findLocale($lang = null) {
-		return $this->filterLocale($this->decoratedFactory->findLocale($lang));
+		return $this->filterLocale(
+			$this->decoratedFactory->findLocale($lang) ?? 'en_US',
+		);
 	}
 
+	#[\Override]
 	public function findLanguageFromLocale(string $app = 'core', ?string $locale = null) {
-		return $this->filterLocale($this->decoratedFactory->findLanguageFromLocale($app, $locale));
+		if ($locale === null) {
+			return null;
+		}
+
+		if ($this->hasOverrides($app, $locale)) {
+			return $locale;
+		}
+
+		$language = $this->decoratedFactory->findLanguageFromLocale($app, $locale);
+
+		if ($language === $locale) {
+			return $this->filterLocale($language);
+		}
+
+		$baseLanguage = explode('_', $locale, 2)[0];
+
+		if ($this->hasOverrides($app, $baseLanguage)) {
+			return $baseLanguage;
+		}
+
+		return $language === null ? null : $this->filterLocale($language);
 	}
 
+	#[\Override]
 	public function findAvailableLanguages($app = null): array {
-		return $this->filterLocales($this->decoratedFactory->findAvailableLanguages($app));
+		$nativeLanguages = $this->decoratedFactory->findAvailableLanguages($app);
+
+		$appId = $app === null || $app === '' ? 'core' : $app;
+
+		return $this->filterLocales(
+			array_values(
+				array_unique(
+					array_merge(
+						$nativeLanguages,
+						$this->getOverrideLanguages($appId),
+					),
+				),
+			),
+		);
 	}
 
+	#[\Override]
 	public function findAvailableLocales() {
-		return array_filter($this->decoratedFactory->findAvailableLocales(), function ($lang) {
-			return in_array($lang['code'], $this->supported_locales, true);
-		});
+		$locales = $this->decoratedFactory->findAvailableLocales();
+
+		if (empty($this->supported_locales)) {
+			return $locales;
+		}
+
+		return array_values(
+			array_filter(
+				$locales,
+				fn ($locale) => in_array(
+					$locale['code'],
+					$this->supported_locales,
+					true,
+				),
+			),
+		);
 	}
 
+	#[\Override]
 	public function languageExists($app, $lang) {
 		if (!$this->isSupportedLocale((string)$lang)) {
 			return false;
 		}
 
-		return $this->decoratedFactory->languageExists($app, $lang);
+		$appId = $app === null || $app === '' ? 'core' : $app;
+
+		return $this->hasOverrides($appId, $lang)
+			|| $this->decoratedFactory->languageExists($app, $lang);
 	}
 
+	#[\Override]
 	public function getLanguageDirection(string $language): string {
 		return $this->decoratedFactory->getLanguageDirection($language);
 	}
 
+	#[\Override]
 	public function localeExists($locale): bool {
 		if (!$this->isSupportedLocale((string)$locale)) {
 			return false;
@@ -437,6 +606,7 @@ class FactoryDecorator implements IFactory {
 		return $this->decoratedFactory->localeExists($locale);
 	}
 
+	#[\Override]
 	public function getLanguageIterator(?IUser $user = null): ILanguageIterator {
 		return new LanguageIteratorDecorator(
 			$this->decoratedFactory->getLanguageIterator($user),
@@ -444,6 +614,7 @@ class FactoryDecorator implements IFactory {
 		);
 	}
 
+	#[\Override]
 	public function getLanguages(): array {
 		$languages = $this->decoratedFactory->getLanguages();
 
@@ -464,7 +635,62 @@ class FactoryDecorator implements IFactory {
 		];
 	}
 
+	#[\Override]
 	public function getUserLanguage(?IUser $user = null): string {
 		return $this->filterLocale($this->decoratedFactory->getUserLanguage($user));
+	}
+
+	private function resolveOverrideLanguage(
+		string $app,
+		string $nativeLanguage,
+		string $preferredLanguage,
+	): string {
+		if ($nativeLanguage === $preferredLanguage) {
+			return $nativeLanguage;
+		}
+
+		if ($this->hasOverrides($app, $preferredLanguage)) {
+			return $preferredLanguage;
+		}
+
+		$baseLanguage = explode('_', $preferredLanguage, 2)[0];
+
+		if ($baseLanguage !== $preferredLanguage && $this->hasOverrides($app, $baseLanguage)) {
+			return $baseLanguage;
+		}
+
+		return $nativeLanguage;
+	}
+
+	/**
+	 * @return list<string>
+	 */
+	private function getOverrideLanguages(string $app): array {
+		if ($this->overrideLanguages === null) {
+			$this->overrideLanguages = [];
+			$directory = $this->findL10nDir('nmctheme');
+
+			$files = is_dir($directory) ? scandir($directory) : false;
+
+			foreach ($files === false ? [] : $files as $file) {
+				if (!preg_match('/\A([a-zA-Z0-9_@-]+)\.json\z/', $file, $matches)) {
+					continue;
+				}
+
+				$lang = $matches[1];
+
+				if (!$this->isSupportedLocale($lang)) {
+					continue;
+				}
+
+				foreach ($this->getOverrides($lang) as $appId => $translations) {
+					if ($translations !== []) {
+						$this->overrideLanguages[$appId][] = $lang;
+					}
+				}
+			}
+		}
+
+		return $this->overrideLanguages[$app] ?? [];
 	}
 }

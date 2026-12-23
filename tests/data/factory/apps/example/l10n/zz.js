@@ -1,0 +1,1 @@
+/* Native localization test asset. */

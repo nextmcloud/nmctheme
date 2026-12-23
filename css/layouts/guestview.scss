@@ -1,12 +1,12 @@
 // styling for guest view in file sharing app
 
-@import '../_mixins.scss';
-@import '../variables';
+@use '../mixins.scss';
+@use '../variables.scss';
 
 #body-public {
     .directDownload, #header {
         a.button {
-            @include primary-button;
+            @include mixins.primary-button;
             .icon-download {
                 opacity: 1;
                 background-image: var(--icon-download-white);
@@ -20,13 +20,13 @@
     }
 
     #files-public-content {
-        padding-left: 16px;
-        padding-right: 4px;
+        padding-inline-start: 16px;
+        padding-inline-end: 4px;
     }
 
     #header {
         .header-right {
-            padding-right: 24px;
+            padding-inline-end: 24px;
             #header-actions-toggle {
                 display: none;
             }
@@ -58,7 +58,7 @@
                 .public-page-menu-entry__icon {
                     position: absolute;
                     top: 50%;
-                    left: 2px;
+                    inset-inline-start: 2px;
                     transform: translateY(-50%);
                     width: 40px;
                     height: 40px;
@@ -108,7 +108,7 @@
         width: calc(100% - 2rem);
         background-color: var(--color-main-background);
 
-        @media screen and (max-width: $breakpoint-mobile-small) {
+        @media screen and (max-width: variables.$breakpoint-mobile-small) {
             width: 100%;
         }
 
@@ -218,7 +218,7 @@
 		line-height: 1.5rem;
 		margin-bottom: 1.5rem;
 		min-height: unset;
-		text-align: left;
+		text-align: start;
 	}
 
 	.file-picker {
@@ -239,7 +239,7 @@
 			overflow: visible;
 			.input-field {
 				&__input {
-					padding-left: 2.5rem;
+					padding-inline-start: 2.5rem;
 				}
 				&__icon--leading {
 					bottom: 8px;
@@ -344,7 +344,7 @@
 						flex-direction: row;
 					}
 					span.button-vue__text {
-						padding-right: 8px;
+						padding-inline-end: 8px;
 					}
 				}
 			}
@@ -381,7 +381,7 @@
 							line-height: 44px;
 
 							&.file-picker__file-name {
-								padding-left: .5rem;
+								padding-inline-start: .5rem;
 								overflow: hidden;
 								text-overflow: ellipsis;
 							}
@@ -396,17 +396,17 @@
 				}
 
 				&.row-size {
-					text-align: right;
+					text-align: end;
 					padding-inline: 0 14px;
 				}
 
 				&.row-modified {
-					text-align: right;
+					text-align: end;
 					padding-inline: 14px 0;
 
 					span {
 						cursor: pointer;
-    					padding-right: 8px;
+                        padding-inline-end: 8px;
 					}
 				}
 			}

@@ -29,14 +29,23 @@ jobs:
       - name: Set up php
         uses: shivammathur/setup-php@4bd44f22a98a19e0950cbad5f31095157cc9621b # v2
         with:
-          php-version: 8.1
+          php-version: '8.3'
           coverage: none
           ini-file: development
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Validate Composer configuration
+        run: composer validate --strict
+
       - name: Install dependencies
-        run: composer i
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Check platform requirements
+        run: composer check-platform-reqs
+
+      - name: Validate app XML
+        run: composer run lint:xml
 
       - name: Lint
         run: composer run cs:check || ( echo 'Please run `composer run cs:fix` to format your code' && exit 1 )

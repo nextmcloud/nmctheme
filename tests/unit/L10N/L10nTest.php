@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Copyright (c) 2016 Joas Schilling <nickvergessen@owncloud.com>
  * This file is licensed under the Affero General Public License version 3 or
@@ -10,7 +11,9 @@ namespace OCA\NMCTheme\Tests\L10N;
 
 use DateTime;
 use OCA\NMCTheme\L10N\L10N;
-use OCP\App\IAppManager;
+use OCP\L10N\IFactory;
+use OCP\Server;
+use PHPUnit\Framework\TestCase;
 use Punic\Calendar;
 
 /**
@@ -18,19 +21,20 @@ use Punic\Calendar;
  *
  * @package Test\L10N
  */
-class L10nTest extends FactoryTestCase {
-	private IAppManager $appMgr;
+class L10nTest extends TestCase {
+	private string $tz;
 	private string $l10nPath;
-
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$app = new \OCP\AppFramework\App("nmctheme");
-		$this->appMgr = $app->getContainer()->get(IAppManager::class);
-		$this->l10nPath = $this->appMgr->getAppPath("nmctheme") . '/tests/data/l10n/';
+		$this->l10nPath = dirname(__DIR__, 2) . '/data/l10n/';
 		$this->tz = date_default_timezone_get();
 		date_default_timezone_set('Asia/Tokyo');
+	}
+
+	private function getFactory(): IFactory {
+		return $this->createMock(IFactory::class);
 	}
 
 	protected function tearDown(): void {
@@ -43,7 +47,7 @@ class L10nTest extends FactoryTestCase {
 	 */
 	protected function readLangJson(string $lang) {
 		$translations = [];
-		$json = json_decode(file_get_contents($this->l10nPath . $lang . ".json"), true);
+		$json = json_decode(file_get_contents($this->l10nPath . $lang . '.json'), true);
 		if (!\is_array($json)) {
 			$jsonError = json_last_error();
 			\OC::$server->getLogger()->warning("Failed to load $filename - json error code: $jsonError", ['app' => 'l10n']);
@@ -52,7 +56,6 @@ class L10nTest extends FactoryTestCase {
 		}
 		return $translations;
 	}
-
 
 	public function testSimpleTranslationWithTrailingColon(): void {
 		$fac = $this->getFactory();
@@ -64,8 +67,8 @@ class L10nTest extends FactoryTestCase {
 		$fac = $this->getFactory();
 		$l = new L10N($fac, 'test', 'de', 'de_AT', $this->readLangJson('de'));
 
-		$this->assertEquals('1 Datei', (string) $l->n('%n file', '%n files', 1));
-		$this->assertEquals('2 Dateien', (string) $l->n('%n file', '%n files', 2));
+		$this->assertEquals('1 Datei', (string)$l->n('%n file', '%n files', 1));
+		$this->assertEquals('2 Dateien', (string)$l->n('%n file', '%n files', 2));
 	}
 
 	public function testRussianPluralTranslations() {
@@ -105,9 +108,9 @@ class L10nTest extends FactoryTestCase {
 		$fac = $this->getFactory();
 		$l = new L10N($fac, 'test', 'de', 'cs_CZ', $this->readLangJson('de'));
 
-		$this->assertEquals('1 Datei', (string) $l->n('%n file', '%n files', 1));
-		$this->assertEquals('2 Dateien', (string) $l->n('%n file', '%n files', 2));
-		$this->assertEquals('5 Dateien', (string) $l->n('%n file', '%n files', 5));
+		$this->assertEquals('1 Datei', (string)$l->n('%n file', '%n files', 1));
+		$this->assertEquals('2 Dateien', (string)$l->n('%n file', '%n files', 2));
+		$this->assertEquals('5 Dateien', (string)$l->n('%n file', '%n files', 5));
 	}
 
 	public function dataPlaceholders(): array {
@@ -131,20 +134,19 @@ class L10nTest extends FactoryTestCase {
 		$this->assertEquals($expected, $l->t($string, ['1', '2']));
 	}
 
-
 	public function localizationData() {
 		$formatDate = function ($value, $locale) {
-			return (string) Calendar::formatDate($value, 'long', $locale);
+			return (string)Calendar::formatDate($value, 'long', $locale);
 		};
-	
+
 		$formatDatetime = function ($value, $locale) {
-			return (string) Calendar::formatDatetime($value, 'long', $locale);
+			return (string)Calendar::formatDatetime($value, 'long', $locale);
 		};
-	
+
 		$formatTime = function ($value, $locale) {
-			return (string) Calendar::formatTime($value, 'long', $locale);
+			return (string)Calendar::formatTime($value, 'long', $locale);
 		};
-	
+
 		return [
 			// timestamp as string
 			[$formatDatetime, 'en', 'en_US', 'datetime', '1234567890'],
@@ -234,17 +236,11 @@ class L10nTest extends FactoryTestCase {
 		$this->assertSame($expected, $l->l('jsdate', 'jsdate'));
 	}
 
-	public function testFactoryGetLanguageCode() {
-		$l = $this->getFactory()->get('lib', 'de');
-		$this->assertEquals('de', $l->getLanguageCode());
-	}
-
-
 	/**
 	 * This work s only with registration
 	 */
 	public function testServiceGetLanguageCode() {
-		$l = \OC::$server->getL10N('lib', 'de');
+		$l = Server::get(IFactory::class)->get('lib', 'de');
 		$this->assertEquals('de', $l->getLanguageCode());
 	}
 
@@ -252,36 +248,37 @@ class L10nTest extends FactoryTestCase {
 	 * This work s only with registration
 	 */
 	public function testWeekdayName() {
-		$l = \OC::$server->getL10N('lib', 'de');
+		$l = Server::get(IFactory::class)->get('lib', 'de');
 		$this->assertEquals('Mo.', $l->l('weekdayName', new \DateTime('2017-11-6'), ['width' => 'abbreviated']));
 	}
 
-	/**
-	 * @dataProvider findLanguageFromLocaleData
-	 * This work s only with registration
-	 *
-	 * @param $locale
-	 * @param $language
-	 */
-	public function testFindLanguageFromLocale($locale, $language) {
-		$this->assertEquals(
-			$language,
-			\OC::$server->getL10NFactory()->findLanguageFromLocale('lib', $locale)
+	public function testMissingPluralTranslationUsesFallback(): void {
+		$l10n = new L10N(
+			$this->getFactory(),
+			'test',
+			'en',
+			'en_GB',
+			[],
 		);
+
+		$this->assertSame('1 file', $l10n->n('%n file', '%n files', 1));
+		$this->assertSame('2 files', $l10n->n('%n file', '%n files', 2));
 	}
 
-	/**
-	 * @return array
-	 */
-	public function findLanguageFromLocaleData(): array {
-		return [
-			'en_US' => ['en_US', 'en'],
-			'en_UK' => ['en_UK', 'en'],
-			'de_DE' => ['de_DE', 'de_DE'],
-			'de_AT' => ['de_AT', 'de'],
-			'es_EC' => ['es_EC', 'es_EC'],
-			'fi_FI' => ['fi_FI', 'fi'],
-			'zh_CN' => ['zh_CN', 'zh_CN'],
-		];
+	public function testDateTimeImmutableLocalization(): void {
+		$l10n = new L10N(
+			$this->getFactory(),
+			'test',
+			'de',
+			'de_DE',
+			[],
+		);
+
+		$date = new \DateTimeImmutable('2026-01-15T12:00:00+01:00');
+
+		$this->assertSame(
+			(string)Calendar::formatDate($date, 'long', 'de_DE'),
+			$l10n->l('date', $date),
+		);
 	}
 }

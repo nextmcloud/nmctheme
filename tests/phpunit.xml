@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <phpunit bootstrap="bootstrap.php" convertDeprecationsToExceptions="true">
+	<php>
+		<ini name="error_reporting" value="-1"/>
+	</php>
 	<testsuite name='nmctheme app tests'>
 		<directory>unit</directory>
 	</testsuite>

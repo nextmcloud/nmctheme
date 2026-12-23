@@ -10,7 +10,9 @@
 	// library captures the fetch reference at module init time before our script runs.
 	const watchTableState = () => {
 		const table = document.querySelector('.files-list__table')
-		if (!table) return
+		if (!table) {
+			return
+		}
 
 		const observer = new MutationObserver(() => {
 			if (table.classList.contains('files-list__table--hidden')) {

@@ -1,5 +1,5 @@
-@import '../_mixins.scss';
-@import '../variables';
+@use '../mixins.scss';
+@use '../variables.scss';
 
 .picker-window.small {
     background: rgba(255, 255, 255, 0.4);
@@ -8,7 +8,7 @@
     top: 18vh;
     padding-bottom: 2.5rem;
 
-    @media screen and (max-width: $breakpoint-mobile-small) {
+    @media screen and (max-width: variables.$breakpoint-mobile-small) {
         top: 10vh;
     }
 
@@ -19,7 +19,7 @@
     #redirect-link {
 
         #submit-wrapper input {
-            @include primary-button;  
+            @include mixins.primary-button;
         }
     }
 }

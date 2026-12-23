@@ -1,5 +1,5 @@
-@import '../_mixins.scss';
-@import '../variables';
+@use '../mixins.scss';
+@use '../variables.scss';
 
 $files-empty-illustrations: (
 	files: mouse,
@@ -25,7 +25,7 @@ $files-empty-illustrations: (
 @mixin header-menu-files {
 	button {
 		border: none;
-		padding-right: 0;
+		padding-inline-end: 0;
 		height: 40px;
 		min-height: 40px;
 		margin-top: 0;
@@ -34,7 +34,7 @@ $files-empty-illustrations: (
 		.button-vue__wrapper {
 
 			.button-vue__text {
-				padding-right: 1rem;
+				padding-inline-end: 1rem;
 				margin: 0;
 			}
 
@@ -55,7 +55,7 @@ $files-empty-illustrations: (
 		}
 
 		&.action-item__menutoggle {
-			padding-right: 1rem;
+			padding-inline-end: 1rem;
 		}
 
 		&.files-list__row-actions-batch-favorite {
@@ -150,7 +150,7 @@ $files-empty-illustrations: (
 }
 
 // text and icon colors for table columns
-@mixin files-table-columns-v28 {
+@mixin files-table-columns {
 	.button-vue__wrapper {
 		&:hover {
 			.files-list__column-sort-button-text {
@@ -169,13 +169,13 @@ $files-empty-illustrations: (
 		}
 
 		.button-vue__icon .files-list__column-sort-button-icon {
-			margin-right: 4px;
+			margin-inline-end: 4px;
 			opacity: 1;
 		}
 	}
 }
 
-@mixin files-checkboxes-v28 {
+@mixin files-checkboxes {
 
 	span.checkbox-radio-switch-checkbox {
 
@@ -236,101 +236,18 @@ $files-empty-illustrations: (
 // add small gap between app content and app navigation
 .app-files #app-content {
 
-	&>.viewcontainer {
-		padding-left: 8px;
-	}
 
 	#app-navigation-toggle {
 		height: 54px;
-		left: 0;
+		inset-inline-start: 0;
 		top: 0;
 		width: 54px;
 	}
 
-	#view-toggle {
-		height: 54px;
-		opacity: 1;
-		position: absolute;
-		right: 0;
-		top: 0;
-		width: 54px;
-
-		&:hover {
-			filter: var(--nmc-color-icon)
-		}
-	}
 }
 
-table.files-filestable {
 
-	thead {
-		background-color: var(--color-main-background);
-		opacity: 0.97;
-		top: 54px;
-
-		th {
-
-			&.column-selection {
-				min-width: 100px;
-				width: 100px;
-			}
-
-			&.column-name {
-				width: 100vw;
-			}
-		}
-	}
-}
-
-#app-content-favorites,
-#app-content-sharingout,
-#app-content-sharingin {
-	margin-top: 54px;
-}
-
-#app-content-trashbin {
-
-	.item-files_zip {
-		display: none;
-	}
-}
-
-#app-content-sharingout {
-
-	// Hide Set Reminder item from 3-dot menu popup 
-	.fileActionsMenu .action-setreminder-container {
-		display: none;
-	}
-}
-
-// Hide Set Reminder item from right-click menu popup
-#rightClickMenus .menu-option.option-setreminder {
-	display: none;
-}
-
-// Hide right click menu if it contains only one element (case for "Select" menu appearing when clicking on gaps in grid view)
-#rightClickMenus:has(+ #rightClickDetector[style="display: block;"]) {
-	#rightClickMenu:not(:has(> ul > li:nth-child(2))) {
-		display: none;
-	}
-}
-
-#app-content-files {
-	.filelist-header {
-		#editor-container {
-			.text-menubar__entries {
-				margin-top: 8px;
-			}
-		}
-	}
-
-	// Hide Set Reminder item from 3-dot menu popup 
-	.files-filestable .fileActionsMenu .action-setreminder-container {
-		display: none;
-	}
-}
-
-/*------------------------------------ v28 - specific styling ------------------------------------*/
+// Files dialogs and application styling
 #body-user {
 
 	// files modal search input
@@ -364,14 +281,14 @@ table.files-filestable {
 
 				input,
 				.input-field__main-wrapper .input-field__input {
-					padding-left: 2.5rem;
+					padding-inline-start: 2.5rem;
 				}
 			}
 
 			.modal-wrapper--small {
 				input, 
 				.input-field__input.input-field__input--error {
-					padding-left: 2.5rem;
+					padding-inline-start: 2.5rem;
 				}
 
 				p {
@@ -381,7 +298,7 @@ table.files-filestable {
 				.input-field__icon.input-field__icon--trailing {	
 					top: 0;
 					bottom: 0;
-					right: 0;
+					inset-inline-end: 0;
 				}
 			}
 		}
@@ -455,7 +372,6 @@ form.upload-picker.files-list__header-upload-button--narrow {
 	// NC sets `width: var(--button-size) !important` on icon-only buttons
 	button.action-item__menutoggle {
 		--button-size: 40px;
-
 		width: 40px !important;
 		height: 40px !important;
 		min-width: 40px !important;
@@ -473,7 +389,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 	z-index: 1801;
 }
 
-@media screen and (max-width: $breakpoint-mobile-small) {
+@media screen and (max-width: variables.$breakpoint-mobile-small) {
 	#content-vue:has([data-cy-files-navigation] .app-navigation-toggle[aria-expanded="true"]) {
 		z-index: 1801;
 	}
@@ -511,7 +427,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 		// NC33 renders "New" as a direct header child; push it to the right.
 		> div:has(> .files-list__header-upload-button) {
 			order: 2;
-			margin-left: auto;
+			margin-inline-start: auto;
 		}
 
 		> div:empty {
@@ -605,7 +521,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 				.button-vue__text {
 					color: var(--nmc-color-text-and-icon-white);
-					padding-right: 1rem;
+					padding-inline-end: 1rem;
 				}
 			}
 		}
@@ -621,7 +537,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 		.upload-picker__progress {
 			width: clamp(140px, 24vw, 300px);
 			max-width: min(320px, calc(100vw - 12rem));
-			margin-right: 20px;
+			margin-inline-end: 20px;
 		}
 		
 		.files-list__breadcrumbs--with-progress {
@@ -658,40 +574,15 @@ form.upload-picker.files-list__header-upload-button--narrow {
 	}
 
 	.files-list {
-		// NC33 derives the sticky offsets of the table header and the selection
-		// overlay from this, so it has to equal the filters row's real height.
+
+		// Keep the sticky header aligned with the filter row height.
 		--fixed-block-start-position: 32px;
 
-		div[role="thead"] {
-			.files-list__row-trashbin-original-location {
-				width: 150px !important;
 
-				button.files-list__column-sort-button {
-					padding-left: 4px;
-				}
-			}
-		}
 
-		.files-list__row-trashbin-deleted-by {
-			display: none;
-		}
 
-		// Sized to the thead row height below, so selecting files covers the header
-		// instead of leaving a sliver of it showing.
-		&__thead-overlay {
-			border: 0;
-			height: 56px;
-			flex-basis: 56px;
-			margin-block: 0;
-			margin-inline-start: 4rem;
-			padding-inline-end: 1rem;
-		}
 
-		table.files-list__table--with-thead-overlay {
-			margin-block-start: -56px;
-		}
-
-		// Chip styling for the NC33 filters; nmcfiles.ts relocates them here.
+		// File filter chip styling; nmcfiles.ts relocates the filters here.
 		[data-test-id="files-list-filters"] {
 			display: flex;
 			align-items: center;
@@ -736,10 +627,10 @@ form.upload-picker.files-list__header-upload-button--narrow {
 					display: inline-block;
 					width: 6px;
 					height: 6px;
-					border-left: 1.5px solid var(--nmc-color-text-and-icon-black);
+					border-inline-start: 1.5px solid var(--nmc-color-text-and-icon-black);
 					border-bottom: 1.5px solid var(--nmc-color-text-and-icon-black);
 					transform: rotate(-45deg);
-					margin-left: 8px;
+					margin-inline-start: 8px;
 					margin-bottom: 2px;
 					transition: transform 0.2s ease;
 				}
@@ -794,105 +685,9 @@ form.upload-picker.files-list__header-upload-button--narrow {
 				}
 			}
 
-			.file-list-filters {
-				display: flex;
-				flex-direction: row;
-				align-items: center;
-				gap: 1rem;
-				height: 2rem;
-			}
 
-			// Add separator before active filters
-			.file-list-filters__active {
-				gap: 0.5rem;
-				list-style: none;
-				padding: 0;
-				margin: 0;
-				flex-wrap: wrap;
-				position: relative;
-
-				// Responsive adjustment for chips
-				@media screen and (max-width: $breakpoint-mobile-small) {
-					max-height: 3rem;
-    				overflow-y: auto;
-				}
-
-				&:not(:empty)::before {
-					content: "";
-					position: absolute;
-					left: -1rem;
-					top: 50%;
-					transform: translateY(-50%);
-					width: 1px;
-					height: 100%;
-					background-color: var(--color-border);
-					margin: 0 8px;
-				}
-			}
 		}
 
-		.files-list__filters .file-list-filters__filter {
-			.file-list-filter-accounts {
-				display: none;
-			}
-
-			// Style for filter dropdown buttons (Type, Modified, etc.)
-			.action-item button.action-item__menutoggle {
-				background-color: var(--nmc-ods-blue-primary);
-				color: var(--nmc-color-text-and-icon-black);
-				border: none;
-				border-radius: var(--border-radius-small);
-				height: 28px;
-				min-height: 28px;
-				padding: 0 10px;
-				font-weight: normal;
-				display: flex;
-				align-items: center;
-				box-sizing: border-box;
-				margin: 0;
-
-				&:hover {
-					background-color: var(--nmc-ods-blue-hover);
-				}
-
-				&:active {
-					background-color: var(--nmc-ods-blue-pressed);
-				}
-
-				&[aria-expanded="true"] {
-					background-color: var(--nmc-ods-blue-active);
-				}
-
-				// Hide the left icon
-				.button-vue__icon {
-					display: none;
-				}
-
-				.button-vue__text {
-					color: var(--nmc-color-text-and-icon-black);
-				}
-
-				// Add down arrow icon after the wrapper
-				.button-vue__wrapper::after {
-					content: '';
-					display: inline-block;
-					width: 6px;
-					height: 6px;
-					border-left: 1.5px solid var(--nmc-color-text-and-icon-black);
-					border-bottom: 1.5px solid var(--nmc-color-text-and-icon-black);
-					transform: rotate(-45deg);
-					margin-left: 8px;
-					margin-bottom: 2px;
-					transition: transform 0.2s ease;
-				}
-
-				// Rotate arrow when dropdown is open
-				&[aria-expanded="true"] .button-vue__wrapper::after {
-					transform: rotate(135deg);
-					margin-bottom: -2px;
-				}
-			}
-		}
 
 		// Style for active filter chips
 		.files-list__filters .nc-chip {
@@ -901,7 +696,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 			border-radius: 8px;
 			border: none;
 			height: 28px;
-			padding-left: 8px;
+			padding-inline-start: 8px;
 
 			&:hover {
 				background-color: var(--nmc-ods-blue-hover);
@@ -924,10 +719,10 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 			// Style the X button
 			button {
-				padding-left: 0;
-				padding-right: 0;
-				margin-left: 0;
-				margin-right: 0;
+				padding-inline-start: 0;
+				padding-inline-end: 0;
+				margin-inline-start: 0;
+				margin-inline-end: 0;
 				min-width: 16px;
 				width: auto;
 
@@ -973,7 +768,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 			}
 		}
 
-		// File Grid View for v30
+		// File grid view
 		&.files-list--grid {
 
 			tbody.files-list__tbody {
@@ -982,7 +777,6 @@ form.upload-picker.files-list__header-upload-button--narrow {
 				--row-width: 200px;
 				--row-height: calc(var(--row-width) - var(--half-clickable-area)) !important;
 				--icon-preview-size: calc(var(--row-width) - 1rem);
-			
 				margin: 1rem 0;
     			row-gap: 1rem;
 				grid-template-columns: repeat(auto-fill, var(--row-width));
@@ -1010,9 +804,9 @@ form.upload-picker.files-list__header-upload-button--narrow {
 						width: 44px;
 						height: 44px;
 						top: 0.35rem;
-						left: 0.5rem;
-						right: unset;
-						@include files-checkboxes-v28;
+						inset-inline-start: 0.5rem;
+						inset-inline-end: unset;
+						@include files-checkboxes;
 
 						span.checkbox-content {
 							padding: 0;
@@ -1025,8 +819,8 @@ form.upload-picker.files-list__header-upload-button--narrow {
 							width: 100%;
     						height: 100%;
     						padding-top: 1rem;
-							margin-right: unset;
-							margin-left: unset;
+							margin-inline-end: unset;
+							margin-inline-start: unset;
 							z-index: unset;
 
 							.material-design-icon:not(.play-circle-icon) {
@@ -1092,7 +886,6 @@ form.upload-picker.files-list__header-upload-button--narrow {
 									outline: none;
 								}
 						}
-
 						display: grid;
 						flex-direction: column;
 						justify-content: stretch;
@@ -1109,8 +902,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 								min-width: 1.5rem;
 								width: 1.5rem !important;
 							}
-
-							right: 0.25rem;
+							inset-inline-end: 0.25rem;
     						bottom: 0;
 					}
 
@@ -1149,9 +941,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 								background-repeat: no-repeat;
 								background-size: contain;
 								border: none;
-								height: 44px;
 								margin-top: 0.5rem;
-								width: 44px;
 						}
 					}
 				}
@@ -1171,7 +961,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 				background-color: var(--color-main-background);
 				opacity: 1;
 
-				@include files-checkboxes-v28;
+				@include files-checkboxes;
 
 				th.files-list__column.files-list__ {
 					&row-checkbox {
@@ -1191,7 +981,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 							margin: 0;
 						}
 
-						@include files-table-columns-v28;
+						@include files-table-columns;
 					}
 
 
@@ -1204,19 +994,19 @@ form.upload-picker.files-list__header-upload-button--narrow {
 					&row-trashbin-files_trashbin--original-location,
 					&row-trashbin-files_trashbin--deleted {
 						min-width: 140px;
-						text-align: right;
+						text-align: end;
 
 						.files-list__column-sort-button {
 							padding: 0;
 							margin: 0;
 						}
 
-						@include files-table-columns-v28;
+						@include files-table-columns;
 					}
 					
 					&row-mime {
 						min-width: 140px;
-						text-align: left;
+						text-align: start;
 
 						.files-list__column-sort-button {
 							padding: 0;
@@ -1282,13 +1072,13 @@ form.upload-picker.files-list__header-upload-button--narrow {
 		}
 
 
-		// Not File Grid View for v30
+		// File table view
 		&:not(.files-list--grid) {
 
 			.files-list__row-icon {
 				flex: 0 0 3rem;
-				margin-right: 0;
-				margin-left: 0;
+				margin-inline-end: 0;
+				margin-inline-start: 0;
 				z-index: 100;
 
 				.material-design-icon:not(.play-circle-icon) {
@@ -1329,11 +1119,8 @@ form.upload-picker.files-list__header-upload-button--narrow {
 				}
 			}
 
-			&.files-list__tbody--grid {
-				@include files-checkboxes-v28;
-			}
 
-			@include files-checkboxes-v28;
+			@include files-checkboxes;
 
 			tbody {
 
@@ -1430,7 +1217,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 						&.files-list__row-trashbin-files_trashbin--deleted,
 						&.column-last {
 							min-width: 140px;
-							text-align: right;
+							text-align: end;
 
 							span {
 								color: var(--color-main-text);
@@ -1488,7 +1275,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 										.button-vue__icon {
 											background-image: var(--icon-restore-dark);
-											@include magenta-icon;
+											@include mixins.magenta-icon;
 										}
 									}
 
@@ -1496,7 +1283,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 										.button-vue__icon {
 											background-image: var(--icon-check-dark);
-											@include magenta-icon;
+											@include mixins.magenta-icon;
 										}
 									}
 
@@ -1504,7 +1291,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 
 										.button-vue__icon {
 											background-image: var(--icon-close-dark);
-											@include macaw-icon;
+											@include mixins.macaw-icon;
 										}
 
 										.button-vue__text {
@@ -1520,7 +1307,7 @@ form.upload-picker.files-list__header-upload-button--narrow {
 										}
 
 										&.button-vue--icon-and-text .button-vue__icon {
-											@include magenta-icon;
+											@include mixins.magenta-icon;
 										}
 
 										.button-vue__text {
@@ -1746,7 +1533,7 @@ body.nmc-pendingshares-view {
 		display: none;
 	}
 
-	@media screen and (min-width: $breakpoint-mobile) {
+	@media screen and (min-width: variables.$breakpoint-mobile) {
 		.action-items > div.action-item {
 			display: none;
 		}
@@ -1788,40 +1575,12 @@ body.nmc-public-nodownload {
 		}
 	}
 	
-	.files-list-filter__clear-button {
-		background: var(--nmc-ods-blue-primary);
-		border-radius: var(--border-radius-pill);
-		border: none;
-
-		.action-button {
-			padding: 0;
-		}
-
-		.action-button__icon {
-			display: none;
-		}
-
-		.action-button__longtext-wrapper {
-			width: 100%;
-    		text-align: center;
-		}
-
-		.action-button__text {
-			color: var(--nmc-color-text-and-icon-black);
-			font-weight: bold;
-		}
-
-		&:hover {
-			background-color: var(--nmc-ods-blue-hover);
-		}
-	}
 }
 
-// Hide WebDAV, Warnings, and Keyboard shortcuts sections in Files settings
+// Hide WebDAV and warnings sections in Files settings
 .app-settings__content {
 	#settings-section_webdav,
-	#settings-section_warning,
-	#settings-section_shortcuts {
+	#settings-section_warning {
 		display: none;
 	}
 }
@@ -1833,9 +1592,6 @@ body.nmc-public-nodownload {
 		// Context menu when table header checkbox is checked
 		&+.vue-recycle-scroller {
 
-			.files-list__row-column-custom.files-list__row-trashbin-deleted {
-				color: var(--color-main-text);
-			}
 
 			.files-list__row-checkbox {
 
@@ -1846,8 +1602,8 @@ body.nmc-public-nodownload {
 					--icon-size: var(--checkbox-size);
 
 					label.checkbox-radio-switch__label {
-						margin-left: 20px;
-						margin-right: 16px;
+						margin-inline-start: 20px;
+						margin-inline-end: 16px;
 					}
 				}
 			}
@@ -1879,8 +1635,8 @@ body.nmc-public-nodownload {
 			}
 
 			.files-list__row-icon {
-				margin-right: 16px;
-				margin-left: 24px;
+				margin-inline-end: 16px;
+				margin-inline-start: 24px;
 				z-index: 100;
 			}
 		}
@@ -1920,7 +1676,7 @@ body.nmc-public-nodownload {
 				@include header-menu-files();
 
 				.action-item--single {
-					padding-left: 0;
+					padding-inline-start: 0;
 				}
 			}
 		}

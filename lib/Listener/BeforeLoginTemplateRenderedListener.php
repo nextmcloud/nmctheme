@@ -12,19 +12,26 @@ declare(strict_types=1);
 
 namespace OCA\NMCTheme\Listener;
 
+use OCA\NMCTheme\Service\TemplateAssetsService;
 use OCA\Theming\Util;
 use OCP\AppFramework\Http\Events\BeforeLoginTemplateRenderedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IURLGenerator;
 
+/**
+ * @implements IEventListener<BeforeLoginTemplateRenderedEvent>
+ */
 class BeforeLoginTemplateRenderedListener implements IEventListener {
+	/**
+	 * @psalm-api
+	 */
 	public function __construct(
-		private IURLGenerator $urlGenerator,
-		private Util $themingUtil,
+		private readonly TemplateAssetsService $assets,
+		private readonly Util $themingUtil,
 	) {
 	}
 
+	#[\Override]
 	public function handle(Event $event): void {
 		if (!$event instanceof BeforeLoginTemplateRenderedEvent) {
 			return;
@@ -40,25 +47,8 @@ class BeforeLoginTemplateRenderedListener implements IEventListener {
 
 		$cacheBuster = $this->themingUtil->getCacheBuster();
 
-		$styles = [
-			'telekom-design-tokens.ods.css',
-			'nmcdefault.css',
-			'nmcstyle.css',
-			'icons.css',
-		];
-
-		foreach ($styles as $style) {
-			\OCP\Util::addHeader(
-				'link',
-				[
-					'rel' => 'stylesheet',
-					'href' => $this->urlGenerator->linkTo(
-						'nmctheme',
-						'css/' . $style,
-					) . '?nmcv=' . $cacheBuster,
-				],
-				'',
-			);
+		foreach ($this->assets->getStylesheetHeaders($cacheBuster) as $attributes) {
+			\OCP\Util::addHeader('link', $attributes, '');
 		}
 	}
 }

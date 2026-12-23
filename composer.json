@@ -1,48 +1,56 @@
 {
-  "name": "nextmcloud/nmctheme",
-  "description": "MagentaCLOUD Theme for Nextcloud",
-  "type": "project",
-  "license": "AGPL3",
-  "authors": [
-    {
-        "name": "B. Rederlechner",
-        "email": "bernd.rederlechner@t-systems.com"
-    }
-  ],
-  "config": {
-    "autoloader-suffix": "NMCTheme",
-    "classmap-authoritative": true,
-    "optimize-autoloader": true,
-    "sort-packages": true,
-    "allow-plugins": {
-        "bamarni/composer-bin-plugin": true
+    "name": "nextmcloud/nmctheme",
+    "description": "MagentaCLOUD Theme for Nextcloud",
+    "type": "project",
+    "license": "AGPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "B. Rederlechner",
+            "email": "bernd.rederlechner@t-systems.com"
+        },
+        {
+            "name": "Mauro Efisio Mura",
+            "email": "mauro-efisio.mura@t-systems.com"
+        }
+    ],
+    "config": {
+        "autoloader-suffix": "NMCTheme",
+        "classmap-authoritative": true,
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "allow-plugins": {
+            "bamarni/composer-bin-plugin": true
+        },
+        "platform": {
+            "php": "8.3.38"
+        }
     },
-    "platform": {
-        "php": "8.0"
+    "require": {
+        "php": "^8.3"
+    },
+    "require-dev": {
+        "roave/security-advisories": "dev-master",
+        "nextcloud/coding-standard": "^1.5",
+        "psalm/phar": "^6.0",
+        "phpunit/phpunit": "^9.6",
+        "ext-mbstring": "*",
+        "psr/log": "^3.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/http-client": "^1.0",
+        "psr/container": "^2.0"
+    },
+    "scripts": {
+        "lint": "find . -type f -name '*.php' -not -path './vendor/*' -not -path './vendor-bin/*' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l",
+        "cs:check": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix",
+        "psalm": "psalm.phar",
+        "test:unit": "phpunit -c tests/phpunit.xml",
+        "lint:xml": "php -r 'exit(simplexml_load_file(\"appinfo/info.xml\") === false ? 1 : 0);'",
+        "test": "@test:unit"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "OCA\\NMCTheme\\": "./lib/"
+        }
     }
-  },
-  "require": {
-    "php": "^8.0"
-  },
-  "require-dev": {
-    "roave/security-advisories": "dev-master",
-    "nextcloud/coding-standard": "^1.0.0",
-    "psalm/phar": "^5.4",
-    "phpunit/phpunit": "^9.6",
-    "ext-mbstring": "*",
-    "nextcloud/ocp": "dev-master"
-  },
-  "scripts": {
-    "lint": "find . -name \\*.php -not -path './vendor/*' -print0 | xargs -0 -n1 php -l",
-    "cs:check": "php-cs-fixer fix --dry-run --diff",
-    "cs:fix": "php-cs-fixer fix",
-    "psalm": "psalm.phar",
-    "test:unit": "phpunit -c tests/phpunit.xml"
-  },
-  "autoload-dev": {
-    "psr-4": {
-        "OCA\\NMCTheme\\": "./lib/",
-        "OCP\\": "vendor/nextcloud/ocp/OCP"
-    }
-  }
 }

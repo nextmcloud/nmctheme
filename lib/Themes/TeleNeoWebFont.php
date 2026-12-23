@@ -15,55 +15,63 @@ declare(strict_types=1);
  * For any customization other than explicitly for Telekom or T-Systems, you must replace the Deutsche Telekom and
  * T-Systems brand elements contained in the provided nmctheme.
  */
+
 namespace OCA\NMCTheme\Themes;
 
 use OCA\Theming\ITheme;
 use OCP\App\IAppManager;
 use OCP\IL10N;
-use OCP\IURLGenerator;
 
 class TeleNeoWebFont implements ITheme {
 	private IAppManager $appManager;
-	private IURLGenerator $urlGenerator;
 	private IL10N $l;
 
+	/**
+	 * @psalm-api
+	 */
 	public function __construct(IAppManager $appManager,
-		IURLGenerator $urlGenerator,
 		IL10N $l) {
 		$this->appManager = $appManager;
-		$this->urlGenerator = $urlGenerator;
 		$this->l = $l;
 	}
 
+	#[\Override]
 	public function getId(): string {
 		return 'teleneoweb';
 	}
 
+	#[\Override]
 	public function getType(): int {
 		return ITheme::TYPE_FONT;
 	}
 
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l->t('Telekom TeleNeoWeb brand font');
 	}
 
+	#[\Override]
 	public function getEnableLabel(): string {
 		return $this->l->t('Enable TeleNeoWeb font');
 	}
 
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l->t('Telekom TeleNeoWeb is a branding restricted font of Deutsche Telekom for their products.');
 	}
 
+	#[\Override]
 	public function getMediaQuery(): string {
 		return '';
 	}
 
+	#[\Override]
 	public function getCSSVariables(): array {
 		// the font is referenced in the theming variables
 		return [];
 	}
 
+	#[\Override]
 	public function getMeta(): array {
 		return [[
 			'name' => '',
@@ -71,9 +79,10 @@ class TeleNeoWebFont implements ITheme {
 		]];
 	}
 
+	#[\Override]
 	public function getCustomCss(): string {
 		// avoid existence check of each file
-		$fontPrefixUrl = $this->appManager->getAppWebPath("nmctheme") . "/fonts/TeleNeoWeb/TeleNeoWeb";
+		$fontPrefixUrl = $this->appManager->getAppWebPath('nmctheme') . '/fonts/TeleNeoWeb/TeleNeoWeb';
 
 		// TODO: may reduce the delivered fonts to only those actually used in the design
 		return "

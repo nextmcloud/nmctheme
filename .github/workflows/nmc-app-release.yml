@@ -29,6 +29,7 @@ on:
           - stable32
           - stable33
           - stable34
+          - stable35
       increment:
         description: 'Release increment'
         required: true

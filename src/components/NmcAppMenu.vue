@@ -1,11 +1,13 @@
 <template>
 	<nav class="app-menu nmc-app-menu" :aria-label="t('core', 'Applications')">
 		<ul class="app-menu__list">
-			<li v-for="app in apps"
+			<li
+				v-for="app in apps"
 				:key="app.id"
 				class="app-menu-entry"
 				:class="{ 'app-menu-entry--active': app.active }">
-				<a class="app-menu-entry__link"
+				<a
+					class="app-menu-entry__link"
 					:href="app.href"
 					:aria-current="app.active ? 'page' : null">
 					<span class="app-menu-entry__label">{{ app.name }}</span>
@@ -31,12 +33,15 @@ export default {
 			apps: loadState('core', 'apps', []),
 		}
 	},
+
 	mounted() {
 		subscribe('nextcloud:app-menu.refresh', this.setApps)
 	},
-	beforeDestroy() {
+
+	beforeUnmount() {
 		unsubscribe('nextcloud:app-menu.refresh', this.setApps)
 	},
+
 	methods: {
 		t: translate,
 		setApps({ apps }) {

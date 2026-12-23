@@ -11,91 +11,125 @@ declare(strict_types=1);
  *
  * Test blacklisting of search providers to avoid unwanted test results
  */
+
 namespace OCA\NMCTheme\Test\Search;
 
-use OC\AppFramework\Bootstrap\Coordinator;
+use OC\Search\FilterCollection;
 use OC\Search\SearchComposer;
 use OCA\NMCTheme\Search\SearchComposerDecorator;
-use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-use Psr\Log\LoggerInterface;
-
 class SearchComposerDecoratorTest extends TestCase {
-	
+	private SearchComposer&MockObject $decorated;
+	private SearchComposerDecorator $composerService;
+	private IUser $user;
+	private ISearchQuery $query;
+
 	protected function setUp(): void {
 		parent::setUp();
 
-		// test behavior in combination with the core apps
-		$this->app = new \OCP\AppFramework\App("nmctheme");
-	}
-
-	public function testGetProviders() {
-		$this->composerService =
-			new SearchComposerDecorator(
-				new SearchComposer(
-					$this->app->getContainer()->get(Coordinator::class),
-					$this->app->getContainer()->get(IServerContainer::class),
-					$this->app->getContainer()->get(LoggerInterface::class)
-				),
-				['contacts', // from apps/dav
-					'calendar',
-					'tasks',
-					'settings_apps', // from apps/settings
-					'settings',
-					'systemtags' // from apps/systemtags (first candidate to enable in the future!)
-				]
-			);
-		$providers = array_values($this->composerService->getProviders('/', []));
-		$providerIds = array_map(function ($p) { return $p['id']; }, $providers);
-		$this->assertNotContains('contacts', $providerIds);
-		$this->assertNotContains('calender', $providerIds);
-		$this->assertNotContains('tasks', $providerIds);
-		$this->assertNotContains('settings_apps', $providerIds);
-		$this->assertNotContains('settings', $providerIds);
-		$this->assertNotContains('systemtags', $providerIds);
-		$this->assertContains('files', $providerIds);
-	}
-
-	protected function createSearchMock() {
 		$this->decorated = $this->createMock(SearchComposer::class);
-		$this->composerService =
-			new SearchComposerDecorator(
-				$this->decorated,
-				['contacts', // from apps/dav
-					'calendar',
-					'tasks',
-					'settings_apps', // from apps/settings
-					'settings',
-					'systemtags' // from apps/systemtags (first candidate to enable in the future!)
-				]
-			);
 		$this->user = $this->createMock(IUser::class);
 		$this->query = $this->createMock(ISearchQuery::class);
+
+		$this->composerService = new SearchComposerDecorator(
+			$this->decorated,
+			[
+				'contacts',
+				'calendar',
+				'tasks',
+				'settings_apps',
+				'settings',
+				'users',
+				'systemtags',
+				'comments',
+			],
+		);
 	}
 
-	public function testSearchBlacklisted() {
-		$this->createSearchMock();
-		$this->decorated->expects(self::never())->method("search");
-		$result = $this->composerService->search($this->user, 'tasks', $this->query)->jsonSerialize();
+	public function testGetProviders(): void {
+		$route = 'files.view.index';
+		$parameters = ['dir' => '/'];
 
-		$this->assertEquals('tasks', $result['name']);
-		$this->assertFalse($result['isPaginated']);
-		$this->assertEmpty($result['entries']);
-	}
-
-	public function testSearch() {
-		$this->createSearchMock();
 		$this->decorated->expects(self::once())
-			->method("search")
-			->with($this->equalTo($this->user), $this->equalTo('files'), $this->equalTo($this->query))
-			->willReturn(SearchResult::complete('files', []));
-		$result = $this->composerService->search($this->user, 'files', $this->query)->jsonSerialize();
+			->method('getProviders')
+			->with($this->user, $route, $parameters)
+			->willReturn([
+				['id' => 'contacts'],
+				['id' => 'files'],
+				['id' => 'calendar'],
+				['id' => 'tasks'],
+				['id' => 'settings_apps'],
+				['id' => 'settings'],
+				['id' => 'photos'],
+				['id' => 'users'],
+				['id' => 'systemtags'],
+				['id' => 'comments'],
+			]);
 
-		
+		$this->assertSame(
+			[
+				['id' => 'files'],
+				['id' => 'photos'],
+			],
+			$this->composerService->getProviders(
+				$this->user,
+				$route,
+				$parameters,
+			),
+		);
 	}
 
+	public function testSearchBlacklisted(): void {
+		$this->decorated->expects(self::never())
+			->method('search');
+
+		$result = $this->composerService
+			->search($this->user, 'tasks', $this->query)
+			->jsonSerialize();
+
+		$this->assertSame('tasks', $result['name']);
+		$this->assertFalse($result['isPaginated']);
+		$this->assertSame([], $result['entries']);
+	}
+
+	public function testSearch(): void {
+		$expected = SearchResult::complete('files', []);
+
+		$this->decorated->expects(self::once())
+			->method('search')
+			->with($this->user, 'files', $this->query)
+			->willReturn($expected);
+
+		$this->assertSame(
+			$expected,
+			$this->composerService->search(
+				$this->user,
+				'files',
+				$this->query,
+			),
+		);
+	}
+
+	public function testBuildFilterList(): void {
+		$parameters = ['term' => 'example'];
+		$expected = new FilterCollection();
+
+		$this->decorated->expects(self::once())
+			->method('buildFilterList')
+			->with('files', $parameters)
+			->willReturn($expected);
+
+		$this->assertSame(
+			$expected,
+			$this->composerService->buildFilterList(
+				'files',
+				$parameters,
+			),
+		);
+	}
 }

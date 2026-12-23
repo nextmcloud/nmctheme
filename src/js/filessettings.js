@@ -1,19 +1,12 @@
-import Vue from 'vue'
+import { createApp } from 'vue'
 import StorageQuota from '../components/StorageQuota.vue'
-import { createPinia, PiniaVuePlugin } from 'pinia'
-
-Vue.use(PiniaVuePlugin)
-const pinia = createPinia()
-
-const StorageQuotaView = Vue.extend(StorageQuota)
-const View = new StorageQuotaView({
-	name: 'StorageQuotaRoot',
-	pinia,
-})
 
 let isMounted = false
 
-const setupStorageQuota = () => {
+/**
+ *
+ */
+function setupStorageQuota() {
 	if (isMounted) {
 		return true
 	}
@@ -34,13 +27,17 @@ const setupStorageQuota = () => {
 	const anchor = document.createElement('div')
 	anchor.id = 'storage-quota-app'
 	entrySettings.appendChild(anchor)
-	View.$mount('#storage-quota-app')
+	createApp(StorageQuota)
+		.mount(anchor)
 
 	isMounted = true
 	return true
 }
 
-const waitForNavigation = () => {
+/**
+ *
+ */
+function waitForNavigation() {
 	if (setupStorageQuota()) {
 		return
 	}

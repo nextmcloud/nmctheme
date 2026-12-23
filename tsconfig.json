@@ -1,31 +1,24 @@
 {
-	"extends": "@vue/tsconfig/tsconfig.json",
-	"include": ["./**/*.ts", "./**/*.d.ts"],
-	"compilerOptions": {
-		"types": ["node", "vue", "jest"],
-		"outDir": "./bundle/",
-		"target": "ESNext",
-		"module": "esnext",
-		"moduleResolution": "node",
-		// Allow ts to import js files
-		"allowJs": true,
-		"allowSyntheticDefaultImports": true,
-		"declaration": false,
-		"noImplicitAny": false,
-		"resolveJsonModule": true,
-		"strict": true,
-        "lib": [
-            "es2021",
-            "dom"
-        ]
-	},
-	"ts-node": {
-		// these options are overrides used only by ts-node
-		// same as our --compilerOptions flag and our TS_NODE_COMPILER_OPTIONS environment variable
-		"compilerOptions": {
-			"module": "commonjs",
-			"verbatimModuleSyntax": false,
-		}
-	},
-	"exclude": ["node_modules"]
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
+        "types": ["vite/client"],
+        "allowJs": true,
+        "allowSyntheticDefaultImports": true,
+        "allowImportingTsExtensions": true,
+        "resolveJsonModule": true,
+        "strict": true,
+        "noImplicitAny": false,
+        "skipLibCheck": true,
+        "noEmit": true
+    },
+    "include": [
+        "src/**/*.ts",
+        "src/**/*.d.ts"
+    ],
+    "exclude": [
+        "node_modules"
+    ]
 }

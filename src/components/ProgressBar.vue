@@ -5,8 +5,12 @@
 <script>
 export default {
 	props: {
-		percentage: 0,
+		percentage: {
+			type: Number,
+			default: 0,
+		},
 	},
+
 	computed: {
 		cssStyles() {
 			return {

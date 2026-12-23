@@ -43,7 +43,6 @@
         &__name {
             color: var(--nmc-color-regular);
         }
-
         height: var(--header-height);
 
         .icons-menu {
@@ -127,7 +126,7 @@
     .FIE_topbar-buttons-wrapper {
 
         .FIE_tabs_toggle_btn {
-            margin-right: 1rem !important;
+            margin-inline-end: 1rem !important;
         }
 
         .FIE_topbar-save-button  {
@@ -137,16 +136,16 @@
             border-radius: var(--border-radius-pill);
             font: var(--default-font-style-bold);
             line-height: 1.125rem;
-            margin-left: 1rem;
+            margin-inline-start: 1rem;
             min-height: var(--default-clickable-area);
             min-width: var(--default-clickable-area);
-            padding-left: 1.25rem;
-            padding-right: 1.25rem;
+            padding-inline-start: 1.25rem;
+            padding-inline-end: 1.25rem;
             transition: all var(--animation-slow) var(---animation-slow);
 
             &:after {
                 top: 0;
-                left: 0;
+                inset-inline-start: 0;
                 width: 100%;
                 border: 1px solid transparent;
                 height: 100%;
@@ -204,7 +203,7 @@
 				width: 100% !important;
 
 				>table {
-					float: left;
+					float: inline-start;
 					border-spacing: 0;
 					width: calc(100% - 50px - var(--default-clickable-area));
 					table-layout: auto;
@@ -218,11 +217,11 @@
 
 			.table-settings {
 				z-index: 3;
-				padding-left: 3px;
+				padding-inline-start: 3px;
 				position: absolute;
 				top: .25rem;
 				opacity: 1;
-				right: 0;
+				inset-inline-end: 0;
 				background-color: unset;
 			}
 
@@ -230,7 +229,7 @@
 				opacity: .5;
 				position: absolute;
 				top: var(--default-clickable-area);
-				right: 0;
+				inset-inline-end: 0;
 				bottom: 60px;
 				margin-top: 0 !important;
 			}
@@ -238,7 +237,7 @@
 			.table-add-row {
 				opacity: .5;
 				position: absolute;
-				left: 0;
+				inset-inline-start: 0;
 				bottom: 12px;
 				width: calc(100% - 80px) !important;
 			}

@@ -1,314 +1,227 @@
 <?php
 
-namespace Test;
-
-use OC\Route\Router;
-use OCA\NMCTheme\URLGeneratorDecorator;
-use OCP\App\IAppManager;
-use OCP\ICacheFactory;
-use OCP\IConfig;
-use OCP\IRequest;
-
-use OCP\IURLGenerator;
-use OCP\IUserSession;
-
-use PHPUnit\Framework\TestCase;
+declare(strict_types=1);
 
 /**
- * Most of the tests are taken over from server to retest the decoration.
- * The rest is to test the decoration behavior for favicons.
- *
- * @package Test
+ * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
+namespace OCA\NMCTheme\Tests;
+
+use OCA\NMCTheme\URLGeneratorDecorator;
+use OCP\IURLGenerator;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
 class UrlGeneratorDecoratorTest extends TestCase {
-	/** @var \PHPUnit\Framework\MockObject\MockObject|IConfig */
-	private $config;
-	/** @var \PHPUnit\Framework\MockObject\MockObject|IUserSession */
-	private $userSession;
-	/** @var \PHPUnit\Framework\MockObject\MockObject|ICacheFactory */
-	private $cacheFactory;
-	/** @var \PHPUnit\Framework\MockObject\MockObject|IRequest */
-	private $request;
-	/** @var \PHPUnit\Framework\MockObject\MockObject|Router */
-	private $router;
-	/** @var IURLGenerator */
-	private $urlGenerator;
-	/** @var string */
-	private $originalWebRoot;
+	private IURLGenerator&MockObject $decorated;
+	private URLGeneratorDecorator $urlGenerator;
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->config = $this->createMock(IConfig::class);
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->cacheFactory = $this->createMock(ICacheFactory::class);
-		$this->request = $this->createMock(IRequest::class);
-		$this->router = $this->createMock(Router::class);
-		$this->originalWebRoot = \OC::$WEBROOT;
-		$this->urlGenerator = new URLGeneratorDecorator(new \OC\URLGenerator(
-			$this->config,
-			$this->userSession,
-			$this->cacheFactory,
-			$this->request,
-			$this->router
-		));
-
-		$this->app = new \OCP\AppFramework\App("nmctheme");
-		$this->appPath = $this->app->getContainer()->get(IAppManager::class)->getAppWebPath("nmctheme");
-		$this->defaultApp = $this->app->getContainer()->get(IAppManager::class)->getDefaultAppForUser();
-
-		$this->urlGeneratorInjected = $this->app->getContainer()->get(IURLGenerator::class);
-		$this->assertInstanceOf(URLGeneratorDecorator::class, $this->urlGenerator);
+		$this->decorated = $this->createMock(IURLGenerator::class);
+		$this->urlGenerator = new URLGeneratorDecorator($this->decorated);
 	}
 
-	protected function tearDown(): void {
-		// Reset webRoot
-		\OC::$WEBROOT = $this->originalWebRoot;
-	}
-
-	private function mockBaseUrl() {
-		$this->request->expects($this->once())
-			->method('getServerProtocol')
-			->willReturn('http');
-		$this->request->expects($this->once())
-			->method('getServerHost')
-			->willReturn('localhost');
-	}
-
-	/**
-	 * @small
-	 * test linkTo URL construction
-	 * @dataProvider provideDocRootAppUrlParts
-	 */
-	public function testLinkToDocRoot($app, $file, $args, $expectedResult) {
-		\OC::$WEBROOT = '';
-		$result = $this->urlGeneratorInjected->linkTo($app, $file, $args);
-		$this->assertEquals($expectedResult, $result);
-	}
-
-	/**
-	 * @small
-	 * test linkTo URL construction in sub directory
-	 * @dataProvider provideSubDirAppUrlParts
-	 */
-	public function testLinkToSubDir($app, $file, $args, $expectedResult) {
-		\OC::$WEBROOT = '/nextcloud';
-		$result = $this->urlGeneratorInjected->linkTo($app, $file, $args);
-		$this->assertEquals($expectedResult, $result);
-	}
-
-	/**
-	 * @dataProvider provideRoutes
-	 */
-	public function testLinkToRouteAbsolute($route, $expected) {
-		$this->mockBaseUrl();
-		\OC::$WEBROOT = '/nextcloud';
-		$this->router->expects($this->once())
-			->method('generate')
-			->willReturnCallback(function ($routeName, $parameters) {
-				if ($routeName === 'core.Preview.getPreview') {
-					return '/index.php/core/preview.png';
-				} elseif ($routeName === 'cloud_federation_api.requesthandlercontroller.addShare') {
-					return '/index.php/ocm/shares';
-				}
-			});
-		$result = $this->urlGenerator->linkToRouteAbsolute($route);
-		$this->assertEquals($expected, $result);
-	}
-
-	public function provideRoutes() {
+	public function dataImageOverrides(): array {
 		return [
-			['core.Preview.getPreview', 'http://localhost/nextcloud/index.php/core/preview.png'],
-			['cloud_federation_api.requesthandlercontroller.addShare', 'http://localhost/nextcloud/index.php/ocm/shares'],
-		];
-	}
-
-	public function provideDocRootAppUrlParts() {
-		return [
-			['files', 'ajax/download.php', [], '/index.php/apps/files/ajax/download.php'],
-			['files', 'ajax/download.php', ['trut' => 'trat', 'dut' => 'dat'], '/index.php/apps/files/ajax/download.php?trut=trat&dut=dat'],
-			['', 'index.php', ['trut' => 'trat', 'dut' => 'dat'], '/index.php?trut=trat&dut=dat'],
-		];
-	}
-
-	public function provideSubDirAppUrlParts() {
-		return [
-			['files', 'ajax/download.php', [], '/nextcloud/index.php/apps/files/ajax/download.php'],
-			['files', 'ajax/download.php', ['trut' => 'trat', 'dut' => 'dat'], '/nextcloud/index.php/apps/files/ajax/download.php?trut=trat&dut=dat'],
-			['', 'index.php', ['trut' => 'trat', 'dut' => 'dat'], '/nextcloud/index.php?trut=trat&dut=dat'],
+			'photos navigation icon' => [
+				'photos',
+				'photos.svg',
+				'img/media/all-media.svg',
+			],
+			'files navigation icon' => [
+				'files',
+				'files.svg',
+				'img/actions/folder.svg',
+			],
+			'favicon' => [
+				'files',
+				'favicon.ico',
+				'img/favicon.ico',
+			],
+			'touch favicon' => [
+				'theming',
+				'favicon-touch.png',
+				'img/favicon-touch.png',
+			],
+			'mask favicon' => [
+				'theming',
+				'favicon-mask.svg',
+				'img/favicon-mask.svg',
+			],
 		];
 	}
 
 	/**
-	 * @small
-	 * test absolute URL construction
-	 * @dataProvider provideDocRootURLs
+	 * @dataProvider dataImageOverrides
 	 */
-	public function testGetAbsoluteURLDocRoot($url, $expectedResult) {
-		$this->mockBaseUrl();
-		\OC::$WEBROOT = '';
-		$result = $this->urlGenerator->getAbsoluteURL($url);
-		$this->assertEquals($expectedResult, $result);
+	public function testImageOverride(
+		string $app,
+		string $file,
+		string $target,
+	): void {
+		$expected = '/customapps/nmctheme/' . $target;
+
+		$this->decorated
+			->expects(self::once())
+			->method('linkTo')
+			->with('nmctheme', $target)
+			->willReturn($expected);
+
+		$this->decorated
+			->expects(self::never())
+			->method('imagePath');
+
+		$this->assertSame(
+			$expected,
+			$this->urlGenerator->imagePath($app, $file),
+		);
 	}
 
-	/**
-	 * @small
-	 * test absolute URL construction
-	 * @dataProvider provideSubDirURLs
-	 */
-	public function testGetAbsoluteURLSubDir($url, $expectedResult) {
-		$this->mockBaseUrl();
-		\OC::$WEBROOT = '/nextcloud';
-		$result = $this->urlGenerator->getAbsoluteURL($url);
-		$this->assertEquals($expectedResult, $result);
-	}
-
-	public function provideDocRootURLs() {
+	public function dataUnchangedImages(): array {
 		return [
-			['index.php', 'http://localhost/index.php'],
-			['/index.php', 'http://localhost/index.php'],
-			['/apps/index.php', 'http://localhost/apps/index.php'],
-			['apps/index.php', 'http://localhost/apps/index.php'],
-		];
-	}
-
-	public function provideSubDirURLs() {
-		return [
-			['', 'http://localhost/nextcloud/'],
-			['/', 'http://localhost/nextcloud/'],
-			['index.php', 'http://localhost/nextcloud/index.php'],
-			['/index.php', 'http://localhost/nextcloud/index.php'],
-			['/apps/index.php', 'http://localhost/nextcloud/apps/index.php'],
-			['apps/index.php', 'http://localhost/nextcloud/apps/index.php'],
-		];
-	}
-
-	public function testGetBaseUrl() {
-		$this->mockBaseUrl();
-		\OC::$WEBROOT = '/nextcloud';
-		$actual = $this->urlGenerator->getBaseUrl();
-		$expected = 'http://localhost/nextcloud';
-		$this->assertEquals($expected, $actual);
-	}
-
-	public function testGetWebroot() {
-		\OC::$WEBROOT = '/nextcloud';
-		$actual = $this->urlGeneratorInjected->getWebroot();
-		$this->assertEquals(\OC::$WEBROOT, $actual);
-	}
-
-	/**
-	 * @dataProvider provideOCSRoutes
-	 */
-	public function testLinkToOCSRouteAbsolute(string $route, string $expected) {
-		$this->mockBaseUrl();
-		\OC::$WEBROOT = '/nextcloud';
-		$this->router->expects($this->once())
-			->method('generate')
-			->willReturnCallback(function ($routeName, $parameters) {
-				if ($routeName === 'ocs.core.OCS.getCapabilities') {
-					return '/index.php/ocsapp/cloud/capabilities';
-				} elseif ($routeName === 'ocs.core.WhatsNew.dismiss') {
-					return '/index.php/ocsapp/core/whatsnew';
-				}
-			});
-		$result = $this->urlGenerator->linkToOCSRouteAbsolute($route);
-		$this->assertEquals($expected, $result);
-	}
-
-	public function provideOCSRoutes() {
-		return [
-			['core.OCS.getCapabilities', 'http://localhost/nextcloud/ocs/v2.php/cloud/capabilities'],
-			['core.WhatsNew.dismiss', 'http://localhost/nextcloud/ocs/v2.php/core/whatsnew'],
-		];
-	}
-
-	private function mockLinkToDefaultPageUrl(bool $ignoreFrontControllerConfig = false) {
-		$this->config->expects($this->once())
-			->method('getAppValue')
-			->with('core', 'defaultpage')
-			->willReturn('');
-
-		$this->config->expects($this->once())
-			->method('getSystemValue')
-			->with('htaccess.IgnoreFrontController', $this->anything())
-			->willReturn($ignoreFrontControllerConfig);
-	}
-
-	public function testLinkToDefaultPageUrlWithRedirectUrlWithoutFrontController() {
-		$this->mockBaseUrl();
-
-		$_REQUEST['redirect_url'] = 'myRedirectUrl.com';
-		$this->assertSame('http://localhost' . \OC::$WEBROOT . '/myRedirectUrl.com', $this->urlGenerator->linkToDefaultPageUrl());
-	}
-	
-	public function testLinkToDefaultPageUrlWithRedirectUrlRedirectBypassWithoutFrontController() {
-		$this->mockBaseUrl();
-		$this->mockLinkToDefaultPageUrl();
-		putenv('front_controller_active=false');
-
-		$_REQUEST['redirect_url'] = 'myRedirectUrl.com@foo.com:a';
-		$this->assertSame('http://localhost' . \OC::$WEBROOT . '/index.php/apps/' . $this->defaultApp .'/', $this->urlGenerator->linkToDefaultPageUrl());
-	}
-
-	public function testLinkToDefaultPageUrlWithRedirectUrlRedirectBypassWithFrontController() {
-		$this->mockBaseUrl();
-		$this->mockLinkToDefaultPageUrl();
-		putenv('front_controller_active=true');
-
-		$_REQUEST['redirect_url'] = 'myRedirectUrl.com@foo.com:a';
-		$this->assertSame('http://localhost' . \OC::$WEBROOT . '/apps/' . $this->defaultApp . '/', $this->urlGenerator->linkToDefaultPageUrl());
-	}
-
-	public function testLinkToDefaultPageUrlWithRedirectUrlWithIgnoreFrontController() {
-		$this->mockBaseUrl();
-		$this->mockLinkToDefaultPageUrl(true);
-		putenv('front_controller_active=false');
-
-		$_REQUEST['redirect_url'] = 'myRedirectUrl.com@foo.com:a';
-		$this->assertSame('http://localhost' . \OC::$WEBROOT . '/apps/' . $this->defaultApp . '/', $this->urlGenerator->linkToDefaultPageUrl());
-	}
-
-	public function testLinkToDefaultPageUrlWithRedirectUrlDefaultPageSet() {
-		$this->mockBaseUrl();
-		putenv('front_controller_active=false');
-		
-		$this->config->expects(self::once())
-				->method('getAppValue')
-				->with($this->equalTo('core'), $this->equalTo('defaultpage'))
-				->willReturn('strange');
-		$_REQUEST['redirect_url'] = 'myRedirectUrl.com@foo.com:a';
-		$this->assertSame('http://localhost' . \OC::$WEBROOT . '/strange', $this->urlGenerator->linkToDefaultPageUrl());
-	}
-		
-
-	public function imagePathProvider(): array {
-		return [
-			['core', 'favicon.svg', \OC::$WEBROOT . '/core/img/favicon.svg'],
-			['files', 'external.svg', \OC::$WEBROOT . '/apps/files/img/external.svg'],
+			['core', 'favicon.svg'],
+			['files', 'external.svg'],
+			['photos', 'app.svg'],
+			['other_app', 'files.svg'],
+			['other_app', 'photos.svg'],
 		];
 	}
 
 	/**
-	 * @dataProvider imagePathProvider
+	 * @dataProvider dataUnchangedImages
 	 */
-	public function testImagePath(string $appName, string $file, string $result): void {
-		$this->assertSame($result, $this->urlGenerator->imagePath($appName, $file));
+	public function testUnchangedImage(string $app, string $file): void {
+		$expected = "/apps/{$app}/img/{$file}";
+
+		$this->decorated
+			->expects(self::once())
+			->method('imagePath')
+			->with($app, $file)
+			->willReturn($expected);
+
+		$this->decorated
+			->expects(self::never())
+			->method('linkTo');
+
+		$this->assertSame(
+			$expected,
+			$this->urlGenerator->imagePath($app, $file),
+		);
 	}
 
-	public function imageDecorationProvider(): array {
+	public function testImageNotFoundExceptionIsPropagated(): void {
+		$this->decorated
+			->expects(self::once())
+			->method('imagePath')
+			->with('files', 'missing.svg')
+			->willThrowException(new RuntimeException('Image not found'));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Image not found');
+
+		$this->urlGenerator->imagePath('files', 'missing.svg');
+	}
+
+	public function testTouchIconRouteOverride(): void {
+		$arguments = ['app' => 'files'];
+		$expected = '/index.php/apps/nmctheme/icon/files';
+
+		$this->decorated
+			->expects(self::once())
+			->method('linkToRoute')
+			->with('nmctheme.TouchIcon.getTouchIcon', $arguments)
+			->willReturn($expected);
+
+		$this->assertSame(
+			$expected,
+			$this->urlGenerator->linkToRoute(
+				'theming.Icon.getTouchIcon',
+				$arguments,
+			),
+		);
+	}
+
+	public function dataDelegatedMethods(): array {
 		return [
-			['theming', 'favicon-mask.svg', '/img/favicon-mask.svg'],
-			['files', 'favicon.ico', '/img/favicon.ico'],
-			['doesntmatter', 'favicon-touch.png', '/img/favicon-touch.png'],
+			'route' => [
+				'linkToRoute',
+				['core.Preview.getPreview', ['fileId' => 42]],
+				'/index.php/core/preview?fileId=42',
+			],
+			'absolute route' => [
+				'linkToRouteAbsolute',
+				['core.Preview.getPreview', ['fileId' => 42]],
+				'https://example.com/index.php/core/preview?fileId=42',
+			],
+			'OCS route' => [
+				'linkToOCSRouteAbsolute',
+				['core.OCS.getCapabilities', []],
+				'https://example.com/ocs/v2.php/cloud/capabilities',
+			],
+			'link to file' => [
+				'linkTo',
+				['files', 'example.php', ['id' => 42]],
+				'/apps/files/example.php?id=42',
+			],
+			'absolute URL' => [
+				'getAbsoluteURL',
+				['/example'],
+				'https://example.com/example',
+			],
+			'documentation' => [
+				'linkToDocs',
+				['user-files'],
+				'https://docs.example.com/user-files',
+			],
+			'default page' => [
+				'linkToDefaultPageUrl',
+				[],
+				'https://example.com/apps/files/',
+			],
+			'base URL' => [
+				'getBaseUrl',
+				[],
+				'https://example.com/nextcloud',
+			],
+			'webroot' => [
+				'getWebroot',
+				[],
+				'/nextcloud',
+			],
+			'remote DAV' => [
+				'linkToRemote',
+				['dav'],
+				'https://example.com/remote.php/dav',
+			],
+			'logout URL' => [
+				'getLogoutUrl',
+				[],
+				'https://example.com/logout',
+			],
 		];
 	}
 
 	/**
-	 * @dataProvider imageDecorationProvider
+	 * @dataProvider dataDelegatedMethods
 	 */
-	public function testImageDecoration(string $appName, string $file, string $result): void {
-		$this->assertSame($this->appPath . $result, $this->urlGeneratorInjected->imagePath($appName, $file));
-	}
+	public function testDelegation(
+		string $method,
+		array $arguments,
+		string $expected,
+	): void {
+		$this->decorated
+			->expects(self::once())
+			->method($method)
+			->with(...$arguments)
+			->willReturn($expected);
 
+		$this->assertSame(
+			$expected,
+			$this->urlGenerator->{$method}(...$arguments),
+		);
+	}
 }

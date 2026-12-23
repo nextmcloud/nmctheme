@@ -9,10 +9,13 @@ declare(strict_types=1);
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 namespace OCA\NMCTheme\Listener;
 
 use OC\Security\CSP\ContentSecurityPolicyNonceManager;
+use OCA\NMCTheme\Service\TemplateAssetsService;
 use OCA\Theming\Util;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\Template\PublicTemplateResponse;
 use OCP\AppFramework\Http\Template\SimpleMenuAction;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -22,32 +25,29 @@ use OCP\IL10N;
 use OCP\INavigationManager;
 use OCP\IURLGenerator;
 
+/**
+ * @implements IEventListener<BeforeTemplateRenderedEvent>
+ */
 class BeforeTemplateRenderedListener implements IEventListener {
-	private const HELP_URL = 'https://cloud.telekom-dienste.de/hilfe';
-	private const OPEN_SOURCE_URL = 'https://static.magentacloud.de/licences/webui.htm';
-	private const DATA_PRIVACY_URL = 'https://static.magentacloud.de/Datenschutz';
-	private const IMPRINT_URL = 'https://www.telekom.de/impressum';
+	private const string HELP_URL = 'https://cloud.telekom-dienste.de/hilfe';
+	private const string OPEN_SOURCE_URL = 'https://static.magentacloud.de/licences/webui.htm';
+	private const string DATA_PRIVACY_URL = 'https://static.magentacloud.de/Datenschutz';
+	private const string IMPRINT_URL = 'https://www.telekom.de/impressum';
 
 	// keeps Download as the primary button
-	private const LEGAL_ACTION_PRIORITY = 1000;
+	private const int LEGAL_ACTION_PRIORITY = 1000;
 
-	private IURLGenerator $urlGenerator;
-	private ContentSecurityPolicyNonceManager $nonceManager;
-	private Util $themingUtil;
-	private INavigationManager $navManager;
-	private IL10N $l;
-
+	/**
+	 * @psalm-api
+	 */
 	public function __construct(
-		IURLGenerator $urlGenerator,
-		ContentSecurityPolicyNonceManager $nonceManager,
-		Util $themingUtil,
-		INavigationManager $navManager,
-		IL10N $l) {
-		$this->urlGenerator = $urlGenerator;
-		$this->nonceManager = $nonceManager;
-		$this->themingUtil = $themingUtil;
-		$this->navManager = $navManager;
-		$this->l = $l;
+		private readonly IURLGenerator $urlGenerator,
+		private readonly ContentSecurityPolicyNonceManager $nonceManager,
+		private readonly Util $themingUtil,
+		private readonly INavigationManager $navManager,
+		private readonly IL10N $l,
+		private readonly TemplateAssetsService $assets,
+	) {
 	}
 
 	/**
@@ -60,14 +60,22 @@ class BeforeTemplateRenderedListener implements IEventListener {
 	 *
 	 * Meanwhile, we can "teach" the navigation manager to rename photos app in menu.
 	 */
-	protected function fixPhotosAppName() {
-		if ($this->navManager !== null) {
-			$entries = $this->navManager->getAll();
-			if (array_key_exists('photos', $entries)) {
-				$entry = $entries['photos'];
-				$entry['name'] = $this->l->t('PhotosMedia');
-				$this->navManager->add($entry); // this also replaces entries ;-)
-			}
+	protected function fixPhotosAppName(): void {
+		$entries = $this->navManager->getAll();
+
+		if (isset($entries['photos'])) {
+			$entry = $entries['photos'];
+			$entry['name'] = $this->l->t('PhotosMedia');
+			$entry['order'] ??= 100;
+
+			// Remove fields computed by the navigation manager.
+			unset(
+				$entry['active'],
+				$entry['default'],
+				$entry['unread'],
+			);
+
+			$this->navManager->add($entry);
 		}
 	}
 
@@ -93,12 +101,17 @@ class BeforeTemplateRenderedListener implements IEventListener {
 	 * if rendering in browser takes place. (and not in
 	 * application bootstrapping).
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
+		if (!$event instanceof BeforeTemplateRenderedEvent) {
+			return;
+		}
+
 		$response = $event->getResponse();
 
 		// FIXME as long as photos app has photos as internal label and appname label
-		if ($response->getRenderAs() === TemplateResponse::RENDER_AS_USER ||
-			 $response->getRenderAs() === TemplateResponse::RENDER_AS_PUBLIC) {
+		if ($response->getRenderAs() === TemplateResponse::RENDER_AS_USER
+			 || $response->getRenderAs() === TemplateResponse::RENDER_AS_PUBLIC) {
 			$this->fixPhotosAppName();
 		}
 
@@ -109,7 +122,7 @@ class BeforeTemplateRenderedListener implements IEventListener {
 		if (($response->getStatus() >= 400) && ($response->getStatus() < 600)) {
 			// render client error states with own layout => own #body-status id
 			$tmplparams = $response->getParams();
-			$tmplparams['bodyid'] = "body-status";
+			$tmplparams['bodyid'] = 'body-status';
 			$response->setParams($tmplparams);
 		}
 
@@ -117,44 +130,28 @@ class BeforeTemplateRenderedListener implements IEventListener {
 
 		// add own mimetypelist from the dynamic service endpoint
 		$mimetypelist = $this->urlGenerator->linkToRoute('nmctheme.MimeIcon.getMimeTypeList');
-		\OCP\Util::addHeader("script",
+		\OCP\Util::addHeader('script',
 			[
 				'nonce' => $this->nonceManager->getNonce(),
 				'src' => $mimetypelist . '?nmcv=' . $cacheBuster ],
 			'');
 
-		$styles = [
-			'telekom-design-tokens.ods.css',
-			'nmcdefault.css',
-			'nmcstyle.css',
-			'icons.css',
-		];
-
-		foreach ($styles as $style) {
-			\OCP\Util::addHeader("link",
-				[ 
-					'rel' => 'stylesheet',
-					'href' => $this->urlGenerator->linkTo(
-						'nmctheme',
-						'css/' . $style,
-					) . '?nmcv=' . $cacheBuster,
-				],
-				'',
-			);
+		foreach ($this->assets->getStylesheetHeaders($cacheBuster, includeComponentStyles: true) as $attributes) {
+			\OCP\Util::addHeader('link', $attributes, '');
 		}
 
 		// you can add additional styles, links and scripts before rendering
-		\OCP\Util::addScript("nmctheme", "nmctheme-nmclogo", "core");
-		\OCP\Util::addScript("nmctheme", 'nmctheme-nmcheader', "core");
-		\OCP\Util::addScript("nmctheme", 'nmctheme-nmclegal', "core");
-		\OCP\Util::addScript("nmctheme", 'nmctheme-nmcfiles', "core");
-		\OCP\Util::addScript("nmctheme", "nmctheme-mimetypes", "core");
-		\OCP\Util::addScript("nmctheme", "nmctheme-skipactions", "core");
-		\OCP\Util::addScript("nmctheme", "nmctheme-searchfavorites", "core");
-		\OCP\Util::addScript("nmctheme", "nmctheme-viewportmetrics", "core");
-		\OCP\Util::addScript("nmctheme", "nmctheme-imageeditor", "core");
-		\OCP\Util::addScript("nmctheme", "nmctheme-filessettings", "files");
-		\OCP\Util::addScript("nmctheme", "nmctheme-filelistplugin", "files");
-		\OCP\Util::addScript("nmctheme", "nmctheme-trashbinfix", "files");
+		\OCP\Util::addScript('nmctheme', 'nmctheme-nmclogo', 'core');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-nmcheader', 'core');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-nmclegal', 'core');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-nmcfiles', 'core');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-mimetypes', 'core');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-skipactions', 'core');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-searchfavorites', 'core');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-viewportmetrics', 'core');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-imageeditor', 'core');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-filessettings', 'files');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-filelistplugin', 'files');
+		\OCP\Util::addScript('nmctheme', 'nmctheme-trashbinfix', 'files');
 	}
 }

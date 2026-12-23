@@ -1,22 +1,4 @@
-@import '../mixins';
-@import '../variables';
-
-@mixin magenta-icon {
-	filter: brightness(0) saturate(100%) invert(13%) sepia(85%) saturate(6096%) hue-rotate(321deg) brightness(75%) contrast(104%);
-}
-
-@mixin thumbnail-icons {
-	background-position: center;
-	background-repeat: no-repeat;
-	background-size: contain;
-	border: none;
-	height: 44px;
-	width: 44px;
-
-	svg {
-		display: none;
-	}
-}
+@use '../variables.scss';
 
 .app-photos {
 
@@ -32,7 +14,7 @@
 				display: flex;
 				width: 100%;    
 				margin-top: 0;
-    			margin-left: -3.5rem;
+                margin-inline-start: -3.5rem;
 				justify-content: flex-end;
 
 				.icon-minus {
@@ -79,7 +61,7 @@
 						min-height: 2rem;
 						width: 2rem;
 						min-width: 2rem;
-						margin-left: -0.5rem;
+						margin-inline-start: -0.5rem;
 					}
 					
 					&__text {
@@ -125,7 +107,7 @@
 						}
 
 						&.dots-horizontal-icon {
-							margin-left: 0.5rem;
+							margin-inline-start: 0.5rem;
 							filter: brightness(0) saturate(100%);
 
 							svg {
@@ -188,23 +170,9 @@
 				}
 			}
 
-			&__content-right {
-
-				.upload-picker {
-					margin-right: 1rem;
-				}
-
-				// disable Share button for Albums incl. for empty Albums (not supported by Firefox)
-				// button>.button-vue__wrapper>.button-vue__icon:has(span.share-variant-icon),
-				// button:not(.action-item__menutoggle) {
-				// 	display: none;
-				// }
-			}
 
 			// 'Add', 'Add to album', 'Unselect all' and '...' buttons
-			&__content,
-			&__content-right,
-			&__content-buttons {
+			&__content {
 
 				form {
 					height: 40px;
@@ -218,8 +186,8 @@
 					margin: 0;
 					min-height: unset;
 					height: 40px;
-					padding-left: 0.5rem;
-					padding-right: 0.5rem;
+					padding-inline-start: 0.5rem;
+					padding-inline-end: 0.5rem;
 					width: auto !important;
 
 					&.button-vue--icon-only {
@@ -332,7 +300,7 @@
 
 					.button-vue__text {
 						padding: 0;
-						padding-right: 0.5rem;
+						padding-inline-end: 0.5rem;
 						font-weight: bold;
 						margin-bottom: 1px;
 						white-space: nowrap;
@@ -366,13 +334,6 @@
 				}
 			}
 
-			&__content-buttons {
-
-				button {
-					padding-right: 0;
-					width: 2.25rem !important;
-				}
-			}
 		}
 
 		.albums-list {
@@ -457,8 +418,8 @@
 						height: 3rem;
 						background-size: 20px;
 						bottom: 0;
-						left: 0;
-						right: unset;
+						inset-inline-start: 0;
+						inset-inline-end: unset;
 						top: unset;
 						z-index: 999;
 
@@ -468,30 +429,7 @@
 					}
 				}
 
-				.file__favorite {
 
-					.star-icon {
-						background-image: var(--icon-starred-yellow);
-					}
-				}
-
-				.hover-overlay {
-					background: linear-gradient(0deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 100%);
-					border-radius: var(--border-radius-large);
-					height: 50%;
-					min-height: 3rem;
-					justify-content: space-between;
-
-					.actions-right{
-						display: grid;
-						gap: 0 30px;
-						grid: auto-flow/3fr 3fr;
-
-						@media screen and (max-width: $breakpoint-mobile) {
-							display: none;
-						}
-					}
-				}
 
 				.delete-icon {
 					background-image: var(--original-icon-delete-white);
@@ -544,7 +482,7 @@
 
 				.checkbox-radio-switch-checkbox {
 					top: -2px;
-					right: 2px;
+					inset-inline-end: 2px;
 
 					.checkbox-content {
 						background: none;
@@ -596,89 +534,11 @@
 			}
 		}
 
-		// grid view of files and folders
-		.grid-container {
-			padding: 2rem 3rem;
-
-			.grid {
-				.grid-item-wrapper {
-					.folder {
-
-						&:active,
-						&:hover,
-						&:focus {
-							.folder-name {
-								opacity: 1;
-							}
-						}
-
-						.folder-name {
-							transition: none;
-							row-gap: 1rem;
-
-							// replace standart folder icon
-							span.icon-folder {
-								background-image: var(--icon-mime-folder-blue);
-								opacity: 1;
-							}
-
-							&__name {
-								color: var(--color-text-lighter);
-								font-weight: bold;
-								text-shadow: none;
-							}
-						}
-
-						.cover {
-							transition: none;
-							opacity: 0;
-						}
-
-						.folder-content {
-							display: none;
-						}
-					}
-
-					.file {
-						.cover {
-							transition: none;
-						}
-					}
-				}
-			}
-		}
 
 		// 'Albums' page
 		.collections,
 		.collection {
 
-			#collection-add {
-				.button-vue {
-
-					&__wrapper {
-						flex-direction: column;
-					}
-
-					&__icon {
-						background-image: var(--icon-add-dark);
-						background-position: center;
-						background-repeat: no-repeat;
-						background-size: 4rem;
-						margin-bottom: 1rem;
-						filter: var(--nmc-color-icon) !important;
-
-						svg {
-							display: none;
-						}
-					}
-
-					&__text {
-						font-weight: bold;
-						font-size: 1.25rem;
-						line-height: 1.5rem;
-					}
-				}
-			}
 
 			.collection-cover {
 				background-color: var(--color-main-background);
@@ -709,10 +569,6 @@
 				}
 			}
 
-			&__title {
-				line-height: normal;
-				margin-top: 24px;
-			}
 		}
 
 		.empty-content {
@@ -840,7 +696,7 @@
 					background-repeat: no-repeat;
 					height: 100%;
 					width: 100%;
-					margin-left: -0.75rem;
+					margin-inline-start: -0.75rem;
 
 					svg {
 						display: none;
@@ -1136,7 +992,7 @@
 			margin-bottom: 1.5rem;
 			margin-top: 0;
 			min-height: unset;
-			text-align: left;
+			text-align: start;
 		}
 
 		.album-form,
@@ -1202,7 +1058,7 @@
 					.list-item {
 						border-radius: var(--border-radius-large);
 						padding: 0.5rem !important;
-						margin-left: 0;
+						margin-inline-start: 0;
 						transition: none;
 
 						&:hover {
@@ -1216,23 +1072,19 @@
 				background-color: var(--color-primary);
 				border: 0;
 				color: var(--nmc-color-text-and-icon-white);
-				margin-right: 0;
-				margin-left: 0;
+				margin-inline-end: 0;
+				margin-inline-start: 0;
 
 				&:hover:not(:disabled) {
 					background-color: var(--color-primary-hover);
 				}
 
 				.button-vue__icon {
-					margin-left: -1rem;
+					margin-inline-start: -1rem;
 				}
 			}
 		}
 
-		.timeline__heading {
-			margin: 0;
-			padding: 0;
-		}
 
 		.album-form {
 			margin: 0;
@@ -1356,7 +1208,7 @@
 		line-height: 1.5rem;
 		margin-bottom: 1.5rem;
 		min-height: unset;
-		text-align: left;
+		text-align: start;
 	}
 
 	.dialog__actions {
@@ -1432,7 +1284,7 @@
 
 		.checkbox-radio-switch.selection-checkbox {
 			top: 2px;
-			right: 2px;
+			inset-inline-end: 2px;
 
 			.checkbox-content {
 				background: transparent;
@@ -1499,7 +1351,7 @@
 		}
 
 		&+button.modal-container__close {
-			margin-right: 0.75rem;
+			margin-inline-end: 0.75rem;
 			margin-top: 0.75rem;
 		}
 
@@ -1547,132 +1399,13 @@
 			}
 		}
 
-		&__actions {
-			flex-direction: row-reverse;
 
-			.upload-picker {
-				display: none;
-			}
-
-			button {
-				&:disabled {
-					& .material-design-icon.image-plus-icon {
-						background-image: var(--icon-add-dark);
-					}
-				}
-
-				& .material-design-icon.image-plus-icon {
-					background-image: var(--original-icon-add-white);
-					width: 44px;
-					height: 44px;
-					background-position: center;
-					background-repeat: no-repeat;
-					background-size: 24px;
-				}
-
-				svg {
-					display: none;
-				}
-			}
-		}
-
-		// Tiled Photos view
-		&__file-list.files-list-viewer {
-			.files-list-viewer__section-header {
-				background-color: var(--color-main-background);
-			}
-
-			div.file-container {
-				&::after {
-					display: none;
-				}
-
-				.checkbox-radio-switch {
-					// make unchecked checkboxes always visible
-					display: block;
-					visibility: visible;
-
-					// restyle unchecked checkboxes 
-					&__label {
-						.material-design-icon::before {
-							background-color: white;
-						}
-
-						&:hover {
-							.material-design-icon::before {
-								border-color: black;
-							}
-						}
-					}
-
-					// checked checkboxes will be green
-					&--checked {
-						.checkbox-radio-switch__label:before {
-							content: "";
-							background-image: var(--original-icon-check-white);
-							background-color: var(--color-success);
-							background-position: center;
-							background-repeat: no-repeat;
-							background-size: 18px;
-							border: none;
-							border-radius: var(--border-radius-pill);
-							height: 1.5rem;
-							width: 1.5rem;
-							margin: -2px -2px 0 0;
-						}
-
-						.checkbox-marked-icon {
-							display: none;
-						}
-					}
-				}
-
-				span.star-icon {
-					background-image: var(--icon-starred-yellow);
-					background-repeat: no-repeat;
-					background-position: center;
-					background-size: 18px;
-					width: 24px;
-					height: 24px;
-
-					svg {
-						display: none;
-					}
-				}
-
-				span.folder-icon {
-					background-image: var(--icon-folder-dark);
-					background-repeat: no-repeat;
-					background-position: center;
-					background-size: 18px;
-					width: 24px;
-					height: 24px;
-
-					svg {
-						display: none;
-					}
-				}
-			}
-		}
 
 		&__navigation {
 			display: block;
 			padding: 0;
 			overflow: visible;
 
-			&__month {
-				border-radius: var(--border-radius-large);
-				height: 44px;
-				text-align: left;
-				display: flex;
-				align-items: center;
-
-				&.selected,
-				&:not(.selected):hover {
-					background-color: var(--color-background-hover);
-					color: var(--color-primary);
-				}
-			}
 
 			.v-select.select {
 				display: none;
@@ -1683,7 +1416,7 @@
 				margin: 0;
 
 				&__input {
-					padding-left: 2.5rem;
+					padding-inline-start: 2.5rem;
 				}
 
 				&__icon--leading {
@@ -1757,7 +1490,7 @@
 						flex-direction: row;
 
 						span.button-vue__text {
-							padding-right: 8px;
+							padding-inline-end: 8px;
 						}
 					}
 				}
@@ -1781,7 +1514,7 @@
 							line-height: 44px;
 
 							&.file-picker__file-name {
-								padding-left: 0.5rem;
+								padding-inline-start: 0.5rem;
 								overflow: hidden;
     							text-overflow: ellipsis;
 							}
@@ -1796,11 +1529,11 @@
 				}
 
 				&.row-modified, &.row-size {
-					text-align: right;
+					text-align: end;
 
 					span {
 						cursor: pointer;
-						padding-right: 8px;
+						padding-inline-end: 8px;
 					}
 				}
 			}
@@ -1852,13 +1585,13 @@
 						max-width: 100%;
 						min-height: 3rem;
 						min-width: 0;
-						padding-right: 0;
+						padding-inline-end: 0;
 
 						.folder__info {
 							min-width: 0;
 
 							&:last-child {
-								margin-right: 1rem;
+								margin-inline-end: 1rem;
 							}
 						}
 
@@ -1911,7 +1644,7 @@
 
 			.folder-open-outline-icon {
 				background-image: var(--icon-folder-dark);
-				margin-left: -0.5rem;
+				margin-inline-start: -0.5rem;
 				height: 24px;
 				width: 24px;
 
@@ -1942,8 +1675,8 @@
 
 				// Icon-only button
 				&--icon-only {
-					padding-left: calc(0.25rem - 1px);
-					padding-right: calc(0.25rem - 1px);
+					padding-inline-start: calc(0.25rem - 1px);
+					padding-inline-end: calc(0.25rem - 1px);
 				}
 
 				.plus-icon {
@@ -1993,8 +1726,8 @@
 
 				// Icon-only button
 				&--icon-only {
-					padding-left: calc(0.25rem - 1px);
-					padding-right: calc(0.25rem - 1px);
+					padding-inline-start: calc(0.25rem - 1px);
+					padding-inline-end: calc(0.25rem - 1px);
 				}
 			}
 		}
@@ -2014,12 +1747,12 @@
 #body-settings .modal-wrapper--small > .modal-container {
 	width: 550px;
 
-	@media screen and (max-width: $breakpoint-mobile-medium) {
+	@media screen and (max-width: variables.$breakpoint-mobile-medium) {
 		width: 90vw;
 		max-width: 500px;
 	}
 
-	@media screen and (max-width: $breakpoint-mobile-small) {
+	@media screen and (max-width: variables.$breakpoint-mobile-small) {
 		width: 95vw;
 		max-width: none;
 	}
@@ -2028,21 +1761,6 @@
 // Share Album modal window
 #body-user .modal-container {
 
-	.sharingAlbum{
-		&__divider {
-			border-bottom: 1px solid var(--color-border);
-			margin-bottom: 1rem;
-			text-align: center;
-		}
-
-		&__or {
-			background-color: var(--color-main-background);
-			bottom: -0.75rem;
-			font-size: 14px;
-			padding: 0.75rem;
-			position: relative;
-		}
-	}
 
 	.manage-collaborators{
 		.actions {
@@ -2066,14 +1784,6 @@
 			line-height: initial;
 		}
 
-		.album-sharing-search form {
-			min-width: auto;
-    		width: 100%;
-    		margin: 0.75rem 0;
-			.vs__dropdown-toggle {
-				margin: 0.75rem 0;
-			}
-		}
 
 		.actions {
 			h2 {
@@ -2092,7 +1802,7 @@
 				justify-content: space-between;
 				padding: 0.5rem 0;
 				line-height: 1rem;
-				margin-right: auto;
+				margin-inline-end: auto;
 				overflow: auto;
 
 				.share-select {
@@ -2162,33 +1872,11 @@
 				.photos-picker__actions__buttons {
 					gap: 10px;
 					button {
-						padding-left: 0.1rem;
-    					padding-right: 1.20rem;
+						padding-inline-start: 0.1rem;
+                        padding-inline-end: 1.20rem;
 					}
 				}
 			}
-		}
-	}
-}
-// File Info modal window
-#file-info-exif .modal-container {
-	&__content {
-		overflow: unset;
-	}
-
-	.modal__content--file {
-		.modal__right{
-			max-height: 35vh;
-			overflow: auto;
-			padding: 5px 20px;
-		}
-	}
-
-	button.modal-container__close {
-		background: white;
-
-		&:hover:not(:disabled) {
-			background: white;
 		}
 	}
 }

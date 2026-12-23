@@ -29,7 +29,7 @@ class SearchComposerDecorator extends SearchComposer {
 
 	public function __construct(
 		SearchComposer $decorated,
-		array $providerBlacklist
+		array $providerBlacklist,
 	) {
 		$this->decorated = $decorated;
 		$this->providerBlacklist = $providerBlacklist;
@@ -38,24 +38,31 @@ class SearchComposerDecorator extends SearchComposer {
 	/**
 	 * Get providers with the blacklisted ones filtered out
 	 */
-	public function getProviders(string $route, array $routeParameters): array {
-		$providers = $this->decorated->getProviders($route, $routeParameters);
+	#[\Override]
+	public function getProviders(IUser $user, string $route, array $routeParameters): array {
+		$providers = $this->decorated->getProviders($user, $route, $routeParameters);
 
 		return array_values(array_filter($providers, function ($p) {
-			return !in_array($p['id'], $this->providerBlacklist);
+			return !in_array($p['id'], $this->providerBlacklist, true);
 		}));
 	}
 
 	/**
-	 * No decoration, only delegate.
+	 * Return an empty result for blacklisted providers.
 	 */
+	#[\Override]
 	public function search(IUser $user, string $providerId, ISearchQuery $query): SearchResult {
+		if (in_array($providerId, $this->providerBlacklist, true)) {
+			return SearchResult::complete($providerId, []);
+		}
+
 		return $this->decorated->search($user, $providerId, $query);
 	}
 
 	/**
 	 * No decoration, only delegate.
 	 */
+	#[\Override]
 	public function buildFilterList(string $providerId, array $parameters): FilterCollection {
 		return $this->decorated->buildFilterList($providerId, $parameters);
 	}

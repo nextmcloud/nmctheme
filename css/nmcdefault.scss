@@ -10,7 +10,7 @@
 
 :root, [data-themes*=light], [data-themes*=dark] {
   --color-main-background: var(--mode-basic-background);
-  --color-main-background-rgb: rgb(from var(--color-main-background) r g b);
+  --color-main-background-rgb: var(--nmc-ods-rgb-mode-basic-background);
   --color-main-background-translucent: rgba(var(--color-main-background-rgb), .97);
   --color-main-background-blur: rgba(var(--color-main-background-rgb), .8);
   --filter-background-blur: blur(1.5rem);
@@ -32,22 +32,22 @@
   --color-scrollbar: rgba(34,34,34, .15);
 
   --color-error: var(--colours-functional-destructive-subtle);
-  --color-error-rgb: rgb(--color-error);
+  --color-error-rgb: var(--nmc-ods-rgb-colours-functional-destructive-subtle);
   --color-error-hover: var(--colours-functional-destructive-hovered);
   --color-error-text: var(--colours-functional-destructive-standard);
 
   --color-info: var(--colours-functional-informational-subtle);
-  --color-info-rgb: rgb(--color-info);
+  --color-info-rgb: var(--nmc-ods-rgb-colours-functional-informational-subtle);
   --color-info-hover: var(--colours-functional-informational-hovered);
   --color-info-text: var(--colours-functional-informational-standard);
 
   --color-success: var(--colours-functional-success-subtle);
-  --color-success-rgb: rgb(--color-success);
+  --color-success-rgb: var(--nmc-ods-rgb-colours-functional-success-subtle);
   --color-success-hover: var(--colours-functional-success-hovered);
   --color-success-text: var(--colours-functional-success-standard);
 
   --color-warning: var(--colours-functional-warning-subtle);
-  --color-warning-rgb: rgb(--color-warning);
+  --color-warning-rgb: var(--nmc-ods-rgb-colours-functional-warning-subtle);
   --color-warning-hover: var(--colours-functional-warning-hovered);
   --color-warning-text: var(--colours-functional-warning-standard);
 
@@ -165,11 +165,9 @@
   --nmc-color-strong: var(--mode-shades-neutral-shades-700);
   --nmc-color-faint: var(--mode-shades-neutral-shades-300);
   --nmc-color-text-and-icon-inverted: var(--mode-inverted-basic-text);
-  --nmc-color-text-and-icon-link: var(--colours-basic-text-link);
   --nmc-color-text-and-icon-black: #000;
   --nmc-color-text-and-icon-white: #FFF;
   --nmc-color-text-primary: var(--mode-basic-text); //light mode: dark; dark mode: white 
-  --nmc-color-text-on-accent: var(--mode-basic-text-on-accent);//light mode: white; dark mode: dark 
   --nmc-color-icon: invert(17%) sepia(87%) saturate(5418%) hue-rotate(319deg) brightness(85%) contrast(110%);
   --nmc-color-icon-hovered: brightness(0) saturate(100%) invert(11%) sepia(93%) saturate(6579%) hue-rotate(321deg) brightness(71%) contrast(107%);
   --nmc-color-sceme: light;

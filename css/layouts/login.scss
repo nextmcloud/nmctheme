@@ -7,7 +7,7 @@
  * Note: Take care of Telekom branding restrictions!
  */
 
-@import '../variables';
+@use '../variables.scss';
 
 #body-login {
     display: flex;
@@ -43,7 +43,7 @@
         min-height: 100vh;
         z-index: 500;
 
-        @media screen and (max-width: $breakpoint-mobile-small) {
+        @media screen and (max-width: variables.$breakpoint-mobile-small) {
             background-size: 120%;
         }
 
@@ -81,8 +81,8 @@
                 line-height: 1.125rem;
                 min-height: var(--default-clickable-area);
                 min-width: var(--default-clickable-area);
-                padding-left: 1.25rem;
-                padding-right: 1.25rem;
+                padding-inline-start: 1.25rem;
+                padding-inline-end: 1.25rem;
             }
         }
     }

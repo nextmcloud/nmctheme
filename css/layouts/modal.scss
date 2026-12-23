@@ -7,8 +7,8 @@
  * Note: Take care of Telekom branding restrictions!
  */
 
-@import '../_mixins.scss';
-@import '../_variables.scss';
+@use '../mixins.scss';
+@use '../variables.scss';
 
 /**
  * Viewport tiers set by src/js/viewportmetrics.js, reclaiming the modal's fixed chrome as
@@ -87,7 +87,7 @@ html[data-nmc-viewport="minimal"] {
 
                 .modal-container__close {
                     top: 0.5rem;
-                    right: 0.5rem;
+                    inset-inline-end: 0.5rem;
                     touch-action: manipulation;
                 }
 
@@ -227,24 +227,24 @@ html[data-nmc-viewport="minimal"] {
         .modal-wrapper--large > .modal-container {
             width: 650px;
 
-            @media screen and (max-width: $breakpoint-mobile-medium) {
+            @media screen and (max-width: variables.$breakpoint-mobile-medium) {
                 width: 90vw;
                 max-width: 600px;
             }
 
-            @media screen and (max-width: $breakpoint-mobile-small) {
+            @media screen and (max-width: variables.$breakpoint-mobile-small) {
                 width: 95vw;
                 max-width: none;
             }
         }
 
         .modal-container {
-            @media screen and (max-width: $breakpoint-mobile-small) {
+            @media screen and (max-width: variables.$breakpoint-mobile-small) {
                 margin: var(--nmc-modal-margin);
             }
 
             .dialog__name {
-                @media screen and (max-width: $breakpoint-mobile-small) {
+                @media screen and (max-width: variables.$breakpoint-mobile-small) {
                     font-size: 1.25rem;
                     padding: 1rem 1rem 0.5rem;
                 }
@@ -301,36 +301,13 @@ html[data-nmc-viewport="minimal"] {
 #oc-dialog-filepicker-content {
     background-color: var(--color-main-background);
 
-    .actions.creatable {
-        background: unset;
-        border: unset;
-        left: 0;
-        top: 0;
-
-        .icon.icon-add.button.button-add {
-            background-color: unset;
-            border-color: var(--color-primary);
-            height: 24px;
-            opacity: 1;
-            width: 24px;
-            filter: var(--nmc-color-icon)
-        }
-
-        input[type=text]+.icon-confirm,
-        input[type=password]+.icon-confirm,
-        input[type=email]+.icon-confirm {
-            border: unset;
-            margin-left: -40px !important;
-            margin-top: 6px;
-        }
-    }
 
     #picker-filestable {
-        @include darkmode-modal;
+        @include mixins.darkmode-modal;
 
         .column {
             &-name, &-size, &-mtime {
-                @include darkmode-modal;
+                @include mixins.darkmode-modal;
             }
         }
 
@@ -354,7 +331,7 @@ html[data-nmc-viewport="minimal"] {
 
     #picker-showgridview {
         opacity: 1;
-        right: -1rem;
+        inset-inline-end: -1rem;
 
         &:hover,
         &:active,

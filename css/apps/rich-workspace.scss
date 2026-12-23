@@ -1,5 +1,4 @@
-@import '../_mixins.scss';
-@import '../_variables.scss';
+@use '../variables.scss';
 
 #rich-workspace {
 	padding: 0 0 0 2rem !important;
@@ -21,7 +20,7 @@
 			&__entries {
 				padding-block: 0.25rem;
 
-				@media screen and (max-width: $breakpoint-mobile-medium) {
+				@media screen and (max-width: variables.$breakpoint-mobile-medium) {
 					max-width: 20rem;
 				}
 
@@ -36,8 +35,8 @@
 						filter: var(--nmc-color-icon)
 					}
 
-					&.action-menu-redo, &.action-menu-redo, &.action-menu-headings {
-						margin-right: 1rem;
+					&.action-menu-redo, &.action-menu-headings {
+						margin-inline-end: 1rem;
 					}
 
 					&.button-vue--vue-primary {
@@ -189,7 +188,7 @@
 
 			.save-status {
 				justify-content: flex-end;
-				margin-right: 6px;
+				margin-inline-end: 6px;
 				top: 0;
 
 				&:hover:not(:disabled) {
@@ -198,21 +197,7 @@
 					color: unset;
 				}
 
-				&.saving {
-					.button-vue--icon-only {
-						.saving-indicator-check svg {
-							fill: var(--color-main-text);
-						}
-					}
-				}
 
-				&.saved {
-					.button-vue--icon-only {
-						.saving-indicator-check svg {
-							fill: var(--color-primary);
-						}
-					}
-				}
 
 				.button-vue--icon-only {
 					border: none;
@@ -223,9 +208,6 @@
 						color: unset;
 					}
 
-					.saving-indicator-container {
-						display: none;
-					}
 				}
 			}
 
@@ -234,155 +216,6 @@
 			}
 		}
 
-		.content-wrapper {
-			min-height: 115px;
-			overflow: auto !important;
-			padding: 1rem 0 !important;
-
-			&.text-editor__main {
-				overflow: auto !important;
-			}
-
-			.ProseMirror {
-
-				*:last-child {
-					margin-bottom: 0;
-				}
-
-				.image__view {
-
-					&:hover {
-
-						input[type=text] {
-							border: none !important;
-						}
-					}
-
-					.image__caption__delete {
-
-						.button-vue {
-
-							&::after {
-								display: none;
-							}
-
-							&--icon-only {
-								height: 32px;
-								width: 32px;
-								min-height: 32px;
-								min-width: 32px;
-							}
-
-							.button-vue__icon {
-								height: 32px;
-								width: 32px;
-								min-height: 32px;
-								min-width: 32px;
-	
-								.delete-icon {
-									background-image: var(--icon-delete-dark);
-									background-size: 16px;
-									height: 16px;
-									width: 16px;
-	
-									svg {
-										display: none;
-									}
-								}
-							}
-						}
-					}
-				}
-
-				.callout {
-
-					.callout__icon {
-						background-position: center;
-						background-repeat: no-repeat;
-						background-size: 24px;
-						height: 24px;
-						width: 24px;
-
-						svg {
-							margin: 2px;
-							opacity: 0;
-						}
-
-					}
-
-					&--info {
-						background-color: var(--color-info-text);
-
-						.callout__icon {
-							background-image: var(--icon-info-info);
-						}
-					}
-
-					&--success {
-						background-color: var(--color-success-text);
-
-						.callout__icon {
-							background-image: var(--icon-success-success);
-						}
-					}
-
-					&--warn {
-						background-color: var(--color-warning-text);
-		
-						.callout__icon {
-							background-image: var(--icon-warning-warning);
-						}
-					}
-
-					&--error {
-						background-color: var(--color-error-text);
-		
-						.callout__icon {
-							background-image: var(--icon-danger-danger);
-						}
-					}
-				}
-
-				.table-wrapper {
-					overflow-x: visible;
-	
-					.table-settings {
-						opacity: 1;
-						right: 0;
-						top: 0.25rem;
-						
-						.button-vue {
-	
-							&:hover:not(:disabled) {
-								filter: var(--nmc-color-icon)
-							}
-	
-							.table-cog-icon {
-								background-image: var(--icon-table-settings-dark);
-								background-position: center;
-								background-repeat: no-repeat;
-								background-size: 24px;
-								height: 24px;
-								width: 24px;
-		
-								svg {
-									display: none;
-								}
-							}
-	
-						}
-					}
-	
-					th, td:last-child {
-	
-						.action-item {
-							opacity: 1;
-						}
-					}
-	
-				}
-			}
-		}
 
 		.container-suggestions {
 			display: none;

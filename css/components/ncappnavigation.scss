@@ -1,18 +1,17 @@
-@import '../_mixins.scss';
-@import '../variables';
+@use '../variables.scss';
 
 :root {
 	--internal-padding: 0;
 }
 
-@media screen and (max-width: $breakpoint-mobile) {
+@media screen and (max-width: variables.$breakpoint-mobile) {
 	:root {
 		--internal-padding: 8px;
 	}
 }
 
 #content-vue .app-navigation {
-	border-right: 1px solid var(--color-border) !important;
+	border-inline-end: 1px solid var(--color-border) !important;
 
 	.app-navigation__search {
 		display: none;
@@ -77,7 +76,7 @@
 
 	.app-navigation-toggle-wrapper {
 		top: 1rem !important;
-		right: -0.75rem !important;
+		inset-inline-end: -0.75rem !important;
 
 		button {
 			padding: 0;
@@ -171,7 +170,7 @@
 			&::before {
 				content: '';
 				position: absolute;
-				left: 0;
+				inset-inline-start: 0;
 				top: 50%;
 				transform: translateY(-50%);
 				height: 24px;
@@ -213,7 +212,7 @@
 			}
 
 			.app-navigation-entry {
-				padding-left: 0px;
+				padding-inline-start: 0px;
 			}
 
 			// hide every subentry except 'Shared with you' and 'Shared with others'
@@ -239,7 +238,7 @@
 			li {
 				.app-navigation-entry__name {
 					color: var(--nmc-color-strong) !important;
-					margin-left: 48px;
+					margin-inline-start: 48px;
 				}
 			}
 		}

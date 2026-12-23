@@ -2,178 +2,275 @@
 
 declare(strict_types=1);
 
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
 namespace OCA\NMCTheme\Tests\Service;
 
+use OCA\Theming\ITheme;
+
 class NMCThemesServiceTest extends NMCThemesServiceTestCase {
-	public function testClassMapping() {
-		$themeClasses = $this->themesService->getThemes();
-		$this->assertCount(8, $themeClasses);
-		// the default theme is not registered by own name
-		// check key->class mapping
-		$this->assertArrayHasKey('default', $themeClasses);
-		$this->assertEquals($this->defaultTheme, $themeClasses['default']);
-		$this->assertArrayHasKey('magenta25', $themeClasses, "No original name registration for default");
-		$this->assertEquals($this->defaultTheme, $themeClasses['magenta25']);
-		$this->assertArrayHasKey('magenta25dark', $themeClasses);
-		$this->assertEquals($this->selectableThemes[0], $themeClasses['magenta25dark']);
-		$this->assertArrayHasKey('selectable1', $themeClasses);
-		$this->assertEquals($this->selectableThemes[1], $themeClasses['selectable1']);
-		$this->assertArrayHasKey('selectable2', $themeClasses);
-		$this->assertEquals($this->selectableThemes[2], $themeClasses['selectable2']);
-		$this->assertArrayHasKey('teleneoweb', $themeClasses);
-		$this->assertEquals($this->staticThemes[0], $themeClasses['teleneoweb']);
-		$this->assertArrayHasKey('static1', $themeClasses);
-		$this->assertEquals($this->staticThemes[1], $themeClasses['static1']);
-		$this->assertArrayHasKey('static2', $themeClasses);
-		$this->assertEquals($this->staticThemes[2], $themeClasses['static2']);
+	private const STATIC_THEMES = [
+		'teleneoweb',
+		'static1',
+		'static2',
+	];
+
+	private function configureUser(string $storedThemes): void {
+		$this->config
+			->method('getSystemValueString')
+			->willReturn('');
+
+		$this->userConfig
+			->method('getValueString')
+			->with('test-user', 'nmctheme', 'enabled-themes', '[]')
+			->willReturn($storedThemes);
+
+		$this->userSession
+			->method('getUser')
+			->willReturn($this->user);
+
+		$this->user
+			->method('getUID')
+			->willReturn('test-user');
+	}
+
+	private function expectStoredThemes(array $themes): void {
+		$this->userConfig
+			->expects(self::once())
+			->method('setValueString')
+			->with(
+				'test-user',
+				'nmctheme',
+				'enabled-themes',
+				json_encode($themes, JSON_THROW_ON_ERROR),
+			);
+	}
+
+	public function testClassMapping(): void {
+		$this->assertSame(
+			[
+				'default' => $this->defaultTheme,
+				'dark-magenta' => $this->selectableThemes[0],
+				'selectable1' => $this->selectableThemes[1],
+				'selectable2' => $this->selectableThemes[2],
+				'teleneoweb' => $this->staticThemes[0],
+				'static1' => $this->staticThemes[1],
+				'static2' => $this->staticThemes[2],
+			],
+			$this->themesService->getThemes(),
+		);
+	}
+
+	public function testAnonymousDefault(): void {
+		$this->config->method('getSystemValueString')->willReturn('');
+		$this->userSession->method('getUser')->willReturn(null);
+
+		$this->userConfig->expects(self::never())->method('getValueString');
+
+		$this->assertSame(
+			['default', ...self::STATIC_THEMES],
+			$this->themesService->getEnabledThemes(),
+		);
+	}
+
+	public function dataEnforcedTheme(): array {
+		return [
+			['default'],
+			['dark-magenta'],
+			['selectable2'],
+		];
 	}
 
 	/**
-	 * Test situation is
-	 * - anonymous page, no login
-	 * - no enforced theme in server config
+	 * @dataProvider dataEnforcedTheme
 	 */
-	public function testAnonymousDefault() {
-		$this->config->expects($this->never())->method('getUserValue');
-		$this->userSession->expects($this->once())->method('getUser')->willReturn(null);
-		$this->config->expects($this->once())->method('getSystemValueString')
-			->with($this->equalTo('enforce_theme'), $this->equalTo(''))->willReturn('');
-	
-		$enabledThemes = $this->themesService->getEnabledThemes();
-		$this->assertCount(4, $enabledThemes);
-		$this->assertContains('default', $enabledThemes);
-		$this->assertContains('teleneoweb', $enabledThemes);
-		$this->assertContains('static1', $enabledThemes);
-		$this->assertContains('static2', $enabledThemes);
- 
+	public function testEnforcedTheme(string $themeId): void {
+		$this->config
+			->method('getSystemValueString')
+			->willReturn($themeId);
+
+		$this->userSession->expects(self::never())->method('getUser');
+		$this->userConfig->expects(self::never())->method('getValueString');
+
+		$this->assertSame(
+			[$themeId, ...self::STATIC_THEMES],
+			$this->themesService->getEnabledThemes(),
+		);
+	}
+
+	public function dataInvalidEnforcedTheme(): array {
+		return [
+			['unknown-theme'],
+			['selectable1'],
+			['teleneoweb'],
+		];
 	}
 
 	/**
-	 * Test situation is
-	 * - anonymous page, no login
-	 * - enforced theme in server config
+	 * @dataProvider dataInvalidEnforcedTheme
 	 */
-	public function testAnonymousDefaultEnforced() {
-		$this->config->expects($this->never())->method('getUserValue');
-		$this->userSession->expects($this->never())->method('getUser');
-		$this->config->expects($this->once())->method('getSystemValueString')
-			->with($this->equalTo('enforce_theme'), $this->equalTo(''))->willReturn('selectable1');
-	
-		$enabledThemes = $this->themesService->getEnabledThemes();
-		$this->assertCount(4, $enabledThemes);
-		$this->assertNotContains('default', $enabledThemes);
-		$this->assertContains('selectable1', $enabledThemes);
-		$this->assertContains('teleneoweb', $enabledThemes);
-		$this->assertContains('static1', $enabledThemes);
-		$this->assertContains('static2', $enabledThemes);
+	public function testInvalidEnforcedTheme(string $themeId): void {
+		$this->config
+			->method('getSystemValueString')
+			->willReturn($themeId);
+
+		$this->userSession
+			->method('getUser')
+			->willReturn(null);
+
+		$this->assertSame(
+			['default', ...self::STATIC_THEMES],
+			$this->themesService->getEnabledThemes(),
+		);
+	}
+
+	public function dataUserThemes(): array {
+		return [
+			'no selection' => ['[]', ['default']],
+			'obsolete themes' => ['["blackbeard","sparrow"]', ['default']],
+			'font only' => ['["selectable1","unknown"]', ['default', 'selectable1']],
+			'valid theme and font' => [
+				'["selectable2","selectable1","unknown","static1"]',
+				['selectable2', 'selectable1'],
+			],
+			'multiple themes' => [
+				'["dark-magenta","default","selectable2"]',
+				['dark-magenta'],
+			],
+			'duplicate entries' => [
+				'["dark-magenta","dark-magenta","teleneoweb"]',
+				['dark-magenta'],
+			],
+			'invalid JSON' => ['{', ['default']],
+			'null' => ['null', ['default']],
+			'JSON object' => ['{"theme":"dark-magenta"}', ['default']],
+			'JSON string' => ['"dark-magenta"', ['default']],
+			'invalid entries' => ['[null,1,{},[]]', ['default']],
+		];
 	}
 
 	/**
-	 * Test situation is
-	 * - user logged in
-	 * - enforced theme in server config
-	 * - enforcement uses the real name of the default theme
+	 * @dataProvider dataUserThemes
 	 */
-	public function testUserDefaultEnforced() {
-		$this->config->expects($this->never())->method('getUserValue');
-		$this->userSession->expects($this->never())->method('getUser');
-		$this->config->expects($this->once())->method('getSystemValueString')
-			->with($this->equalTo('enforce_theme'), $this->equalTo(''))->willReturn('magenta25');
-	
-		$enabledThemes = $this->themesService->getEnabledThemes();
-		$this->assertCount(4, $enabledThemes);
-		$this->assertNotContains('default', $enabledThemes);
-		$this->assertContains('magenta25', $enabledThemes);
-		$this->assertContains('teleneoweb', $enabledThemes);
-		$this->assertContains('static1', $enabledThemes);
-		$this->assertContains('static2', $enabledThemes);
+	public function testUserThemeSelection(string $stored, array $expected): void {
+		$this->configureUser($stored);
+
+		$this->userConfig->expects(self::never())->method('setValueString');
+
+		$this->assertSame(
+			[...$expected, ...self::STATIC_THEMES],
+			$this->themesService->getEnabledThemes(),
+		);
 	}
 
-	/**
-	 * Test situation is
-	 * - user logged in
-	 * - user has no perferences set yet for themes
-	 */
-	public function testUnthemedUser() {
-		$this->config->expects($this->any())->method('getUserValue')->willReturn('[]');
-		$this->config->expects($this->once())->method('getSystemValueString')->willReturn('');
-		$this->userSession->expects($this->any())->method('getUser')->willReturn($this->user);
-		$this->user->expects($this->any())->method('getUID')->willReturn('0815user');
+	public function testEnableThemeReplacesCurrentTheme(): void {
+		$this->configureUser('["dark-magenta","selectable1"]');
 
-		$enabledThemes = $this->themesService->getEnabledThemes();
-		$this->assertCount(4, $enabledThemes);
-		$this->assertContains('default', $enabledThemes);
-		$this->assertContains('teleneoweb', $enabledThemes);
-		$this->assertContains('static1', $enabledThemes);
-		$this->assertContains('static2', $enabledThemes);
+		$expected = ['selectable2', 'selectable1', ...self::STATIC_THEMES];
+
+		$this->expectStoredThemes($expected);
+
+		$this->assertSame(
+			$expected,
+			$this->themesService->enableTheme($this->selectableThemes[2]),
+		);
 	}
 
-	/**
-	 * Test situation is
-	 * - user logged in
-	 * - user has only non-existing preferences set
-	 */
-	public function testUserObsoleteOnly() {
-		$this->config->expects($this->any())->method('getUserValue')->willReturn('["blackbeard","sparrow"]');
-		$this->config->expects($this->once())->method('getSystemValueString')->willReturn('');
-		$this->userSession->expects($this->any())->method('getUser')->willReturn($this->user);
-		$this->user->expects($this->any())->method('getUID')->willReturn('0815user');
+	public function testEnableFontRetainsCurrentTheme(): void {
+		$this->configureUser('["dark-magenta"]');
 
-		$enabledThemes = $this->themesService->getEnabledThemes();
-		$this->assertCount(4, $enabledThemes);
-		$this->assertContains('default', $enabledThemes);
-		$this->assertContains('teleneoweb', $enabledThemes);
-		$this->assertContains('static1', $enabledThemes);
-		$this->assertContains('static2', $enabledThemes);
+		$expected = ['dark-magenta', 'selectable1', ...self::STATIC_THEMES];
+
+		$this->expectStoredThemes($expected);
+
+		$this->assertSame(
+			$expected,
+			$this->themesService->enableTheme($this->selectableThemes[1]),
+		);
 	}
 
+	public function testDisableActiveThemeFallsBackToDefault(): void {
+		$this->configureUser('["dark-magenta","selectable1"]');
 
-	/**
-	 * Test situation is
-	 * - user logged in
-	 * - user has a mix of existing and non-existing set, but none is a selectable theme
-	 *   (default is then the main theme to use)
-	 */
-	public function testObsoleteAndActualNoUserThemeSelected() {
-		$this->config->expects($this->once())->method('getSystemValueString')->willReturn('');
-		$this->userSession->expects($this->any())->method('getUser')->willReturn($this->user);
-		$this->user->expects($this->any())->method('getUID')->willReturn('0815user');
-		$this->config->expects($this->any())->method('getUserValue')
-			->with($this->equalTo('0815user'), $this->equalTo('nmctheme'),
-				$this->equalTo('enabled-themes'), $this->equalTo('[]'))
-			->willReturn('["darkforce","selectable1","teleneoweb","bluebay","static1"]');
+		$expected = ['default', 'selectable1', ...self::STATIC_THEMES];
 
-		$enabledThemes = $this->themesService->getEnabledThemes();
-		$this->assertCount(5, $enabledThemes);
-		$this->assertContains('default', $enabledThemes);
-		$this->assertContains('selectable1', $enabledThemes);
-		$this->assertContains('teleneoweb', $enabledThemes);
-		$this->assertContains('static1', $enabledThemes);
-		$this->assertContains('static2', $enabledThemes);
+		$this->expectStoredThemes($expected);
+
+		$this->assertSame(
+			$expected,
+			$this->themesService->disableTheme($this->selectableThemes[0]),
+		);
 	}
 
-	/**
-	 * Test situation is
-	 * - user logged in
-	 * - user has a mix of existing and non-existing set
-	 * - selection contains a main theme
-	 */
-	public function testObsoleteAndActualUserThemeSelected() {
-		$this->config->expects($this->once())->method('getSystemValueString')->willReturn('');
-		$this->userSession->expects($this->any())->method('getUser')->willReturn($this->user);
-		$this->user->expects($this->any())->method('getUID')->willReturn('0815user');
-		$this->config->expects($this->any())->method('getUserValue')
-			->with($this->equalTo('0815user'), $this->equalTo('nmctheme'),
-				$this->equalTo('enabled-themes'), $this->equalTo('[]'))
-			->willReturn('["selectable2","selectable1","teleneoweb","bluebay","static1"]');
+	public function testDisableFontKeepsOtherThemes(): void {
+		$this->configureUser('["dark-magenta","selectable1"]');
 
-		$enabledThemes = $this->themesService->getEnabledThemes();
-		$this->assertCount(5, $enabledThemes);
-		$this->assertContains('selectable1', $enabledThemes);
-		$this->assertContains('selectable2', $enabledThemes);
-		$this->assertContains('teleneoweb', $enabledThemes);
-		$this->assertContains('static1', $enabledThemes);
-		$this->assertContains('static2', $enabledThemes);
+		$expected = ['dark-magenta', ...self::STATIC_THEMES];
+
+		$this->expectStoredThemes($expected);
+
+		$this->assertSame(
+			$expected,
+			$this->themesService->disableTheme($this->selectableThemes[1]),
+		);
 	}
 
+	public function testStaticThemeCannotBeDisabled(): void {
+		$this->configureUser('["dark-magenta"]');
+
+		$this->userConfig->expects(self::never())->method('setValueString');
+
+		$this->assertSame(
+			['dark-magenta', ...self::STATIC_THEMES],
+			$this->themesService->disableTheme($this->staticThemes[0]),
+		);
+	}
+
+	public function testDefaultThemeCannotBeDisabled(): void {
+		$this->configureUser('["default"]');
+
+		$this->userConfig->expects(self::never())->method('setValueString');
+
+		$this->assertSame(
+			['default', ...self::STATIC_THEMES],
+			$this->themesService->disableTheme($this->defaultTheme),
+		);
+	}
+
+	public function testUnknownThemeCannotBeEnabled(): void {
+		$this->configureUser('["dark-magenta"]');
+
+		$theme = $this->createMock(ITheme::class);
+		$theme->method('getId')->willReturn('unknown-theme');
+
+		$this->userConfig->expects(self::never())->method('setValueString');
+
+		$this->assertSame(
+			['dark-magenta', ...self::STATIC_THEMES],
+			$this->themesService->enableTheme($theme),
+		);
+	}
+
+	public function testEnforcedThemeCannotBeChanged(): void {
+		$this->config
+			->method('getSystemValueString')
+			->willReturn('dark-magenta');
+
+		$this->userConfig->expects(self::never())->method('setValueString');
+		$this->userSession->expects(self::never())->method('getUser');
+
+		$expected = ['dark-magenta', ...self::STATIC_THEMES];
+
+		$this->assertSame(
+			$expected,
+			$this->themesService->enableTheme($this->defaultTheme),
+		);
+
+		$this->assertSame(
+			$expected,
+			$this->themesService->disableTheme($this->selectableThemes[0]),
+		);
+	}
 }

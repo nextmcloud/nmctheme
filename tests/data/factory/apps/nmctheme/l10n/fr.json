@@ -1,0 +1,8 @@
+{
+    "example": {
+        "translations": {
+            "Shared": "French theme translation"
+        },
+        "pluralForm": "nplurals=2; plural=(n > 1);"
+    }
+}

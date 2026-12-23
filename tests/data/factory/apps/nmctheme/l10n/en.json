@@ -1,0 +1,8 @@
+{
+    "monthly_status_email": {
+        "translations": {
+            "Monthly Status Email": "Monthly Status Report"
+        },
+        "pluralForm": "nplurals=2; plural=(n != 1);"
+    }
+}

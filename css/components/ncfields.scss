@@ -108,11 +108,11 @@
         }
 
         &--leading-icon {
-            padding-left: 38px;
+            padding-inline-start: 38px;
         }
 
         &--trailing-icon {
-            padding-right: 38px;
+            padding-inline-end: 38px;
         }
 
         &:not(:focus,&--label-outside)::placeholder {
@@ -128,7 +128,7 @@
 
         &--leading {
             bottom: 2px;
-            left: 4px;
+            inset-inline-start: 4px;
 
             svg {
                 height: 20px;
@@ -138,12 +138,12 @@
 
         &--trailing {
             bottom: 10px;
-            right: 2px;
+            inset-inline-end: 2px;
         }
     }
 
     &__trailing-button.button-vue {
-            right: 2px;
+            inset-inline-end: 2px;
             top: 10px;
     }
 
@@ -185,7 +185,7 @@
         &:hover label.input-field__label,
         &:focus-within label.input-field__label {
             top: 22%;
-            left: -1%;
+            inset-inline-start: -1%;
             transform: translateY(-50%);
             background-color: transparent;
              font-size: var(--font-size-small);

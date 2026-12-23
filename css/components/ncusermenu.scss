@@ -1,5 +1,3 @@
-@import '../variables';
-@import '../_mixins';
 
 #user-menu,
 #public-page-menu {
@@ -68,7 +66,7 @@
                         display: block;
                         position: absolute;
                         top: 50%;
-                        left: 2px;
+                        inset-inline-start: 2px;
                         transform: translateY(-50%);
                         height: 40px;
                         width: 40px;
@@ -138,7 +136,7 @@
                         display: block;
                         position: absolute;
                         top: 50%;
-                        left: 2px;
+                        inset-inline-start: 2px;
                         transform: translateY(-50%);
                         height: 40px;
                         width: 40px;
